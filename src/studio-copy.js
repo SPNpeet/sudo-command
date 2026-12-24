@@ -43,3 +43,19 @@ STUDIO.th.caseTypes[1] = "เว็บแอปบัญชี · หน้า�
 STUDIO.th.caseTypes[2] = "หลังบ้าน · หน้าจอจริง";
 STUDIO.en.caseTypes[1] = "Accounting app · Actual screen";
 STUDIO.en.caseTypes[2] = "Back office · Actual screen";
+
+STUDIO.th.caseTypes[5] = "Operations app · จำลองจากหน้าจอจริง";
+STUDIO.th.caseTypes[7] = "Data & reporting · เดโมหน้าจอ";
+STUDIO.en.caseTypes[5] = "Operations app · UI reconstruction";
+STUDIO.en.caseTypes[7] = "Data & reporting · UI concept";
+STUDIO.th.workNote = "ชมหน้าจอเว็บไซต์ ระบบหลังบ้าน และภาพจำลองที่อ้างอิงงานจริง พร้อมคำอธิบายว่าเป็นข้อมูลตัวอย่างหรือหน้าจอจริง โดยไม่เปิดข้อมูลลูกค้า";
+STUDIO.en.workNote = "Explore product interfaces, reviewed screenshots and clearly labeled reconstructions. Private records and client access are never displayed.";
+STUDIO.th.caseScope[5] = "Crew movement · Owner updates · Office & field operations";
+STUDIO.en.caseScope[5] = "Crew movement · Owner updates · Office & field operations";
+STUDIO.th.caseScope[7] = "Payment register · Balance tracking · Period reports";
+STUDIO.en.caseScope[7] = "Payment register · Balance tracking · Period reports";
+
+STUDIO.th.caseTypes.push("เครื่องคำนวณ · หน้าจอจริง","Marketplace · จำลองจากโค้ด","E-commerce · จำลองจากโค้ด");
+STUDIO.en.caseTypes.push("Calculator · Actual screen","Marketplace · UI reconstruction","E-commerce · UI reconstruction");
+STUDIO.th.caseScope.push("Feed calculator · Growth planning","Price board · Marketplace · Orders","Catalog · Inventory · Order management");
+STUDIO.en.caseScope.push("Feed calculator · Growth planning","Price board · Marketplace · Orders","Catalog · Inventory · Order management");
