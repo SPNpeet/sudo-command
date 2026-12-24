@@ -11,9 +11,9 @@ export const L10N = {
   th: {
     meta: {
       lang: 'th',
-      title: 'Sudo Command — รับยิงแอด รับทำเว็บไซต์ LINE OA SEO Google Ads | วางระบบหลังบ้าน จบในทีมเดียว',
+      title: 'Sudo Command | รับทำเว็บไซต์ เว็บแอป LINE OA และ Automation',
       description:
-        'Sudo Command — อดีต IT Auditor บริษัทมหาชน รับยิงแอด สอนยิงแอด รับทำเว็บไซต์ SEO LINE OA Chatbot Google Ads และวางระบบหลังบ้าน พร้อมตรวจความพร้อม AI และ PDPA สำหรับองค์กร ตัวเลขทุกตัวตรวจสอบได้',
+        'ออกแบบเว็บไซต์ เว็บแอป ระบบหลังบ้าน LINE OA Chatbot และ Automation สำหรับธุรกิจ พร้อม Google Ads, SEO, Dashboard และประเมินความพร้อม AI คุยขอบเขตงานก่อนเริ่ม',
     },
     ui: {
       brandSub: 'ระบบที่วัดผลได้ ตรวจสอบย้อนหลังได้',
@@ -371,9 +371,9 @@ export const L10N = {
   en: {
     meta: {
       lang: 'en',
-      title: 'Sudo Command — Google Ads, Websites, LINE OA SEO & Automation in One Team',
+      title: 'Sudo Command | Business Websites, Web Apps & Automation',
       description:
-        'Sudo Command — former IT auditor at a listed company. Google Ads & training, websites, SEO, LINE OA chatbots and back-office automation, plus AI & PDPA readiness for organizations. Every number is auditable.',
+        'Design business websites, web applications, dashboards, LINE OA chatbots and connected workflows. Explore Google Ads, SEO and AI readiness with clear project scope.',
     },
     ui: {
       brandSub: 'Systems you can measure & audit',

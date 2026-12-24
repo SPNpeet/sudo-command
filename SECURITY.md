@@ -1,7 +1,7 @@
 # Security of Sudo Command
 
 ## Scope
-The supported public site is the current main branch at https://spnpeet.github.io/sudo-command/. It is a static portfolio, not an authenticated app or the n8n/GoldVideo production backend.
+The supported public site is the current main branch at https://sudocommand.com/ after domain activation (previously https://spnpeet.github.io/sudo-command/). It is a static portfolio, not an authenticated app or the n8n/GoldVideo production backend.
 
 ## Report a concern
 Email sudocoffee.home@gmail.com with the affected URL, observed behaviour, impact and minimal reproduction. Do not include passwords, tokens, customer records or publish an exploitable issue publicly. This mailbox is the existing business contact; no response-time guarantee is claimed.
