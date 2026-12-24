@@ -7,6 +7,7 @@ import ReelShowcase from './ReelShowcase'
 import ClientShowcase from './ClientShowcase'
 import AdsProof from './AdsProof'
 import SolutionLab from './SolutionLab'
+import SystemHero from './SystemHero'
 import { curtainAdsPreview } from './curtain-ads'
 import ManagedDelivery from './ManagedDelivery'
 import ProjectPreview from './ProjectPreview'
@@ -150,7 +151,7 @@ export default function Studio() {
     <main id="main" tabIndex={-1}>
       <section className="s-hero s-container" id="top" tabIndex={-1}>
         <div className="s-hero-heading"><p className="s-kicker"><span className="s-status-dot"/>{T.tagline}</p><h1>{T.hero1}<br/><span>{T.hero2}</span></h1><p className="s-hero-intro">{T.intro}</p><div className="s-hero-buttons"><a className="s-button s-button-green" href="#contact">{T.start}<Icon name="chat"/></a><a className="s-button s-button-quiet" href="#work">{T.seeWork}<Icon name="layers"/></a></div><nav className="s-hero-capabilities" aria-label={lang==='th'?'เลือกบริการ':'Explore services'}>{[['ads','Google Ads','ledger'],['website','Website','web'],['google-sheets-excel','Sheets / Excel','ledger'],['n8n-automation','Automation','grid'],['line-oa','LINE OA','line']].map(([slug,label,icon])=><a href={servicePage(BASE,slug,lang)} key={slug}>{label}<Icon name={icon}/></a>)}</nav><p className="s-hero-note">{T.note}</p></div>
-        <AdsProof lang={lang} featured onPreview={()=>setPreview('curtain-ads')}/>
+        <SystemHero lang={lang}/>
       </section>
 
       <section className="s-container s-specialties" aria-labelledby="specialties-title">
