@@ -3,7 +3,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const APPROVED_SCREENS = {"work-sudochatbot.png":"1a6ce6bbfcd4b2d588be982fd88dfe1de7682d96954134feb9103c23ef11dec1","work-natee-admin.jpg":"bae06efe488748faa6cb6a5310dfb80a027b4f1ea294dc9785081127841589d6"}
+const APPROVED_SCREENS = {"tded-feed-calculator.png":"a8f853111d3429eb2314de8fd6f921cf791a6dd5ec0d25e164ad2c839606b0e1","work-sudochatbot.png":"1a6ce6bbfcd4b2d588be982fd88dfe1de7682d96954134feb9103c23ef11dec1","work-natee-admin.jpg":"bae06efe488748faa6cb6a5310dfb80a027b4f1ea294dc9785081127841589d6"}
 const hash = value => "'sha256-" + createHash('sha256').update(value.replace(/\r\n?/g, '\n')).digest('base64') + "'"
 const blocks = (html, tag) => [...html.matchAll(new RegExp(`<${tag}\\b([^>]*)>([\\s\\S]*?)<\\/${tag}>`, 'gi'))]
 export function policyFor(html) {

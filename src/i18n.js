@@ -224,9 +224,9 @@ export const L10N = {
           "cap": "เว็บไซต์ร้านม่าน — ตัวอย่างงานเว็บไซต์และการตลาดออนไลน์",
         },
         {
-          "src": "/sudo-command/gallery/flow-operations.svg",
+          "src": "/sudo-command/gallery/crew-change-interface.svg",
           "title": "Crew Change Tracker · เว็บแอปปฏิบัติงาน",
-          "cap": "ภาพรวมแนวคิด: รับเรื่อง → ประสานงาน → ติดตามสถานะ ไม่แสดงระบบจริง",
+          "cap": "หน้าจอ Owner update จำลองจากโครงหน้าจอในคู่มือระบบจริง แสดงสถานะลูกเรือและแผนเดินทาง โดยใช้ข้อมูลสมมติทั้งหมด",
           "flowOnly": true
         },
         {
@@ -234,7 +234,7 @@ export const L10N = {
           "title": "Zing Star Inspector",
           "cap": "เว็บไซต์ธุรกิจตรวจสอบอาคาร พร้อมระบบจัดการราคา"
         },
-        {"src": "/sudo-command/gallery/flow-spreadsheets.svg", "title": "ระบบติดตามการชำระเงิน · Google Sheets", "cap": "ภาพแนวคิด: บันทึกรายการ → ติดตามยอดและสถานะ → สรุปตามช่วงเวลา ไม่มีข้อมูลลูกค้าจริง", "flowOnly": true}
+        {"src": "/sudo-command/gallery/payment-tracking-interface.svg", "title": "ระบบติดตามการชำระเงิน · Google Sheets", "cap": "แบบจำลองหน้าจอ Google Sheets: สรุปยอดเรียกเก็บ ยอดรับ ยอดค้าง และแท็กสถานะ ใช้ข้อมูลสมมติ ไม่ใช่ไฟล์ลูกค้าจริง", "flowOnly": true}
       ]
     },
     testimonials: {
@@ -584,9 +584,9 @@ export const L10N = {
           "cap": "Curtain store website — website and online marketing work",
         },
         {
-          "src": "/sudo-command/gallery/flow-operations.svg",
+          "src": "/sudo-command/gallery/crew-change-interface.svg",
           "title": "Crew Change Tracker · Operations app",
-          "cap": "Conceptual workflow overview only; internal screens and implementation are not published.",
+          "cap": "Reconstructed from the documented application screen: owner updates, crew movements and schedule status. All displayed records are fictional.",
           "flowOnly": true
         },
         {
@@ -594,7 +594,7 @@ export const L10N = {
           "title": "Zing Star Inspector",
           "cap": "Building inspection business website with pricing administration"
         },
-        {"src": "/sudo-command/gallery/flow-spreadsheets.svg", "title": "Payment tracking · Google Sheets", "cap": "Conceptual flow: record entries → track balances and status → summarize by period. No real customer data.", "flowOnly": true}
+        {"src": "/sudo-command/gallery/payment-tracking-interface.svg", "title": "Payment tracking · Google Sheets", "cap": "Illustrative workbook interface with billed, received and outstanding totals and payment-status tags. Fictional data; not the original client file.", "flowOnly": true}
       ]
     },
     testimonials: {
@@ -1582,3 +1582,6 @@ export const DATA = {
     ],
   },
 }
+
+L10N.th.gallery.items.push({src:"/sudo-command/gallery/tded-feed-calculator.png",title:"ทีเด็ดปลาน้ำจืด · T-Ded",cap:"หน้าจอจริงของเครื่องคำนวณอาหารปลาสาธารณะ ทดลองกรอกปลานิล 120 กรัม 10,000 ตัว และดูผลคำนวณโดยไม่ต้องสมัคร",flowOnly:false},{src:"/sudo-command/gallery/oceanprice-board-interface.svg",title:"Harbor Ocean · OceanPrice",cap:"ภาพหน้าจอ Price Board จำลองจากโค้ดต้นฉบับ แสดงราคา ปริมาณ และแนวโน้มด้วยตัวเลขสมมติ ไม่ใช่ราคาตลาดจริง",flowOnly:true},{src:"/sudo-command/gallery/sudo-home-admin-interface.svg",title:"SUDO HOME · E-commerce admin",cap:"ภาพจำลองหน้าจอหลังบ้านจากโค้ดต้นฉบับ แสดงยอดขาย รายการสั่งซื้อ สินค้า และสถานะด้วยข้อมูลสมมติ",flowOnly:true});
+L10N.en.gallery.items.push({src:"/sudo-command/gallery/tded-feed-calculator.png",title:"T-Ded · Fish feed calculator",cap:"Actual public calculator screen tested with fictional inputs (120 g, 10,000 tilapia). No account or farm record is used.",flowOnly:false},{src:"/sudo-command/gallery/oceanprice-board-interface.svg",title:"Harbor Ocean · OceanPrice",cap:"Price board reconstructed from project source, showing fictional quotations, volumes and trends. Not live market data.",flowOnly:true},{src:"/sudo-command/gallery/sudo-home-admin-interface.svg",title:"SUDO HOME · E-commerce admin",cap:"Admin dashboard reconstructed from the project source: example revenue, orders, products and order status. All records are fictional.",flowOnly:true});

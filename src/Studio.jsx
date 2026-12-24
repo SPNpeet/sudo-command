@@ -20,7 +20,8 @@ import { SERVICE_ART, SERVICE_ART_KEYS, artworkSrc } from './service-artwork'
 const BASE = '/sudo-command/'
 const CONTACT = { line: 'https://line.me/ti/p/~nongpeetza', messenger: 'https://m.me/61590190966678', email: 'supanut6420@gmail.com', phone: '+66611699332' }
 const NAV_IDS = ['work', 'services', 'process', 'faq', 'contact']
-const TYPE = ['web', 'app', 'app', 'web', 'web', 'app', 'web', 'app']
+const TYPE = ['web', 'app', 'app', 'web', 'web', 'app', 'web', 'app', 'app', 'app', 'app']
+const PORTFOLIO_CASE = [1,3,5,2,13,4,11,10,6,7,8]
 
 function Mark({ className = '' }) {
   return <img className={`s-mark ${className}`} src={`${BASE}favicon.svg?v=original`} width="100" height="100" alt="" aria-hidden="true"/>
@@ -165,7 +166,7 @@ export default function Studio() {
         <div className="s-filter-bar"><div className="s-filters" role="group" aria-label={T.nav[0]}>{['all','web','app','auto'].map((value,i)=><button aria-pressed={filter===value} onClick={()=>setFilter(value)} key={value}>{T.filters[i]}</button>)}</div><span className="s-counter" role="status">{visibleCases.length + (filter==='all'||filter==='auto'?2:0)} {T.resultCount}</span></div>
         <div className="s-case-grid">{visibleCases.map(item=><article className="s-case" key={item.src}>
           <button type="button" className="s-case-image" onClick={() => setPreview(item.number - 1)} aria-label={`${U.preview}: ${item.title}`}><img src={item.src} alt={item.title} width="720" height="500" loading="lazy" decoding="async"/><span className="s-case-arrow"><Icon name="search"/></span></button>
-          <div className="s-case-caption"><div><span className="s-kicker">{item.typeLabel}</span><h3>{item.title}</h3></div><span className="s-case-number">/{String(item.number).padStart(2,'0')}</span></div><p>{item.cap}</p><dl className="s-case-scope"><dt>{T.deliverableLabel}</dt><dd>{T.caseScope[item.number-1]}</dd></dl><div className="s-case-actions"><button className="s-text-link" onClick={() => setPreview(item.number - 1)}>{U.preview}<Icon name="search"/></button>{item.href && <a className="s-text-link" href={item.href} target="_blank" rel="noopener noreferrer">{U.visit}<span aria-hidden="true">↗</span><span className="sr-only">{U.newTab}</span></a>}</div>
+          <div className="s-case-caption"><div><span className="s-kicker">{item.typeLabel}</span><h3>{item.title}</h3></div><span className="s-case-number">/{String(item.number).padStart(2,'0')}</span></div><p>{item.cap}</p><dl className="s-case-scope"><dt>{T.deliverableLabel}</dt><dd>{T.caseScope[item.number-1]}</dd></dl><div className="s-case-actions"><button className="s-text-link" onClick={() => setPreview(item.number - 1)}>{U.preview}<Icon name="search"/></button><a className="s-text-link" href={BASE+(lang==="en"?"en/":"")+"portfolio/#project-"+PORTFOLIO_CASE[item.number-1]}>{lang==="th"?"รายละเอียดโครงการ":"Project details"}<Arrow/></a>{item.number===9 && <a className="s-text-link" href="https://spnpeet.github.io/T-Ded/#/calc" target="_blank" rel="noopener noreferrer">{lang==="th"?"ลองเครื่องคำนวณจริง":"Try public calculator"}<Arrow/></a>}{item.number===8 && <a className="s-text-link" href="#payment-demo">{lang==="th"?"ทดลอง Payment Tracking":"Try payment tracking"}<Arrow/></a>}{item.href && <a className="s-text-link" href={item.href} target="_blank" rel="noopener noreferrer">{U.visit}<span aria-hidden="true">↗</span><span className="sr-only">{U.newTab}</span></a>}</div>
         {item.number===5 && <AdsProof lang={lang} onPreview={()=>setPreview('curtain-ads')}/>}</article>)}</div>
         {(filter==='all'||filter==='auto') && <article className="s-automation" id="gallery" tabIndex={-1}>
           <ReelShowcase lang={lang}/>

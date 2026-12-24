@@ -10,7 +10,7 @@ export const EN_SERVICES = [
       "Test calculations on agreed sample data"
     ],
     "examples": [
-      "A payment-tracking workflow with balance summaries is represented by a privacy-safe conceptual flow in our portfolio.",
+      "Explore a clearly labeled payment-tracking interface concept, showing billed amounts, paid amounts, remaining balances and status tags with fictional data.",
       "A dashboard can use synthetic data for an early prototype."
     ],
     "kicker": "DATA / REPORTING"
