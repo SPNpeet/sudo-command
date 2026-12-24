@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { DATA, L10N, PACKS, CATS } from './i18n'
 import { STUDIO } from './studio-copy'
 import { UX } from './ux-copy'
 import ReelShowcase from './ReelShowcase'
 import ClientShowcase from './ClientShowcase'
 import AdsProof from './AdsProof'
+import SolutionLab from './SolutionLab'
+import SystemHero from './SystemHero'
 import { curtainAdsPreview } from './curtain-ads'
 import ManagedDelivery from './ManagedDelivery'
 import ProjectPreview from './ProjectPreview'
 import { useLang, useTheme } from './hooks'
 import { SEARCH_PAGES } from './search-pages'
+import { DIRECTORY, servicePage } from './service-directory'
 import Icon from './Icon'
 import CommandPalette from './CommandPalette'
 import { SERVICE_ART, SERVICE_ART_KEYS, artworkSrc } from './service-artwork'
@@ -40,7 +44,7 @@ export default function Studio() {
   const [palette, setPalette] = useState(false)
   const [business, setBusiness] = useState('')
   const [brief, setBrief] = useState('')
-  const [service, setService] = useState('')
+  const [service, setService] = useState(() => { const id = new URLSearchParams(window.location.search).get('service'); return DATA.th.services.some(s => s.id === id) ? id : '' })
   const [copyStatus, setCopyStatus] = useState('')
   const [preview, setPreview] = useState(null)
   const [manualCopy, setManualCopy] = useState(false)
@@ -55,6 +59,13 @@ export default function Studio() {
   const visibleCases = cases.filter(item => filter === 'all' || item.type === filter)
   const suggestion = T.suggestions[need]
   const closePalette = useCallback(() => setPalette(false), [])
+  const switchLanguage = () => {
+    const next = lang === 'th' ? 'en' : 'th'
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!reduce && typeof document.startViewTransition === 'function') {
+      document.startViewTransition(() => flushSync(() => setLang(next)))
+    } else setLang(next)
+  }
   const closeMenu = () => { if (menu.current) menu.current.open = false }
   const go = (id) => {
     closeMenu()
@@ -101,8 +112,8 @@ export default function Studio() {
     ...D.services.map(s => ({ id: s.id, icon: s.icon, label: s.title, hint: s.short, run: () => go(s.id) })),
     { id: 'gallery', icon: 'web', label: T.filters[3], keywords: ['n8n', 'LINE', 'video', 'คลิป'], run: () => { setFilter('all'); window.setTimeout(() => go('gallery'), 0) } },
     { id: 'packs', icon: 'tag', label: T.budget, run: () => go('packs') },
-    { id: 'portfolio', icon: 'web', label: T.portfolio, run: () => { window.location.href = BASE + 'portfolio/' } },
-    ...SEARCH_PAGES.map(p => ({ id: 'page-' + p.slug, icon: 'web', label: lang === 'th' ? p.label : p.en, hint: '↗', run: () => { window.location.href = BASE + 'services/' + p.slug + '/' } })),
+    { id: 'portfolio', icon: 'web', label: T.portfolio, run: () => { window.location.href = BASE + (lang==='en'?'en/':'') + 'portfolio/' } },
+    ...SEARCH_PAGES.map(p => ({ id: 'page-' + p.slug, icon: 'web', label: lang === 'th' ? p.label : p.en, hint: '↗', run: () => { window.location.href = servicePage(BASE,p.slug,lang) } })),
   ]
   const serviceTitle = [...D.services, ...PACKS[lang]].find(item => item.id === service)?.title || T.remaining
   const textBrief = `${T.business}: ${business}\n${T.need}: ${serviceTitle}\n\n${brief}`
@@ -124,13 +135,13 @@ export default function Studio() {
       <div className="s-header-actions">
         <a className="s-button s-button-dark s-header-cta" href="#contact">{T.start}<Icon name="chat"/></a>
         <button className="s-icon-button" onClick={()=>setPalette(true)} aria-label={L.ui.searchTitle}><Icon name="search"/></button>
-        <button className="s-language" onClick={()=>setLang(lang === 'th' ? 'en' : 'th')} aria-label={lang === 'th' ? 'Switch to English' : 'เปลี่ยนเป็นภาษาไทย'}>{lang === 'th' ? 'EN' : 'ไทย'}</button>
+        <button className="s-language" onClick={switchLanguage} aria-label={lang === 'th' ? 'Switch to English' : 'เปลี่ยนเป็นภาษาไทย'}>{lang === 'th' ? 'EN' : 'ไทย'}</button>
         <details className="s-menu" ref={menu} onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) closeMenu() }}>
           <summary ref={menuSummary}><span className="s-menu-lines" aria-hidden="true"/><span className="sr-only">{T.menu}</span></summary>
           <div className="s-menu-panel">
             <button className="s-menu-close" onClick={()=>{closeMenu();menuSummary.current?.focus()}}>{T.close}<Icon name="close"/></button>
             <nav aria-label={T.menu}>{NAV_IDS.map((id,i)=><a key={id} href={`#${id}`} onClick={closeMenu}><span>0{i+1}</span>{T.nav[i]}<Arrow/></a>)}</nav>
-            <a href={`${BASE}portfolio/`}>{T.portfolio}<Arrow/></a>
+            <a href={`${BASE}${lang==='en'?'en/':''}portfolio/`}>{T.portfolio}<Arrow/></a><a href="#specialties-title" onClick={closeMenu}>{lang==='th'?'บริการเฉพาะทาง':'Specialist services'}<Arrow/></a>
             <label className="s-theme-label">{T.theme}<select value={theme} onChange={e=>setTheme(e.target.value)}>{['system','light','dark'].map((v,i)=><option value={v} key={v}>{T.themes[i]}</option>)}</select></label>
           </div>
         </details>
@@ -139,14 +150,18 @@ export default function Studio() {
 
     <main id="main" tabIndex={-1}>
       <section className="s-hero s-container" id="top" tabIndex={-1}>
-        <div className="s-hero-heading"><p className="s-kicker"><span className="s-status-dot"/>{T.tagline}</p><h1>{T.hero1}<br/><span>{T.hero2}</span></h1><p className="s-hero-intro">{T.intro}</p><div className="s-hero-buttons"><a className="s-button s-button-green" href="#contact">{T.start}<Icon name="chat"/></a><a className="s-button s-button-quiet" href="#work">{T.seeWork}<Icon name="layers"/></a></div><nav className="s-hero-capabilities" aria-label={lang==='th'?'เลือกบริการ':'Explore services'}>{[['svc-ads','Google Ads','ledger'],['svc-web','Website','web'],['svc-sheets','Sheets / Excel','ledger'],['svc-auto','Automation','grid'],['svc-line','LINE OA','line']].map(([id,label,icon])=><a href={`#${id}`} key={id} onClick={e=>{e.preventDefault();go(id)}}>{label}<Icon name={icon}/></a>)}</nav><p className="s-hero-note">{T.note}</p></div>
-        <AdsProof lang={lang} featured onPreview={()=>setPreview('curtain-ads')}/>
+        <div className="s-hero-heading"><p className="s-kicker"><span className="s-status-dot"/>{T.tagline}</p><h1>{T.hero1}<br/><span>{T.hero2}</span></h1><p className="s-hero-intro">{T.intro}</p><div className="s-hero-buttons"><a className="s-button s-button-green" href="#contact">{T.start}<Icon name="chat"/></a><a className="s-button s-button-quiet" href="#work">{T.seeWork}<Icon name="layers"/></a></div><nav className="s-hero-capabilities" aria-label={lang==='th'?'เลือกบริการ':'Explore services'}>{[['ads','Google Ads','ledger'],['website','Website','web'],['google-sheets-excel','Sheets / Excel','ledger'],['n8n-automation','Automation','grid'],['line-oa','LINE OA','line']].map(([slug,label,icon])=><a href={servicePage(BASE,slug,lang)} key={slug}>{label}<Icon name={icon}/></a>)}</nav><p className="s-hero-note">{T.note}</p></div>
+        <SystemHero lang={lang}/>
       </section>
 
+      <section className="s-container s-specialties" aria-labelledby="specialties-title">
+        <header className="s-specialties-head"><div><p className="s-kicker">SPECIALIST SOLUTIONS / 01–09</p><h2 id="specialties-title">{lang === 'th' ? 'เลือกจากโจทย์ธุรกิจของคุณ' : 'Find the right solution'}</h2></div><p>{lang === 'th' ? 'ทุกบริการมีหน้ารายละเอียดเฉพาะทาง พร้อมตัวอย่างขอบเขตงาน และวิธีเริ่มต้น' : 'Explore focused service pages, example deliverables and the first steps for your project.'}</p></header>
+        <div className="s-specialty-grid">{DIRECTORY.map(item => <a key={item.slug} className="s-specialty-card" href={servicePage(BASE,item.slug,lang)}><span className="s-specialty-top"><span className="s-specialty-icon"><Icon name={item.icon}/></span><span className="s-kicker">/{item.category}</span></span><h3>{item[lang][0]}</h3><p>{item[lang][1]}</p><span className="s-specialty-link">{lang === 'th' ? 'รายละเอียดบริการ' : 'Explore service'}<Arrow/></span></a>)}</div>
+      </section>
       <div className="s-ribbon" aria-hidden="true">{T.ribbon.map(s=><span key={s}><Mark/>{s}</span>)}</div>
       <ClientShowcase lang={lang}/>
       <section className="s-section s-container" id="work" tabIndex={-1}>
-        <div className="s-heading-row"><Heading eyebrow={T.workEyebrow} title={T.workTitle} note={T.workNote}/><a className="s-text-link" href={`${BASE}portfolio/`}>{T.workAll}<Arrow/></a></div>
+        <div className="s-heading-row"><Heading eyebrow={T.workEyebrow} title={T.workTitle} note={T.workNote}/><a className="s-text-link" href={`${BASE}${lang==='en'?'en/':''}portfolio/`}>{T.workAll}<Arrow/></a></div>
         <div className="s-filter-bar"><div className="s-filters" role="group" aria-label={T.nav[0]}>{['all','web','app','auto'].map((value,i)=><button aria-pressed={filter===value} onClick={()=>setFilter(value)} key={value}>{T.filters[i]}</button>)}</div><span className="s-counter" role="status">{visibleCases.length + (filter==='all'||filter==='auto'?2:0)} {T.resultCount}</span></div>
         <div className="s-case-grid">{visibleCases.map(item=><article className="s-case" key={item.src}>
           <button type="button" className="s-case-image" onClick={() => setPreview(item.number - 1)} aria-label={`${U.preview}: ${item.title}`}><img src={item.src} alt={item.title} width="720" height="500" loading="lazy" decoding="async"/><span className="s-case-arrow"><Icon name="search"/></span></button>
@@ -160,6 +175,7 @@ export default function Studio() {
         {filter!=='all' && filter!=='auto' && <a className="s-text-link s-auto-reveal" href="#gallery" onClick={e=>{e.preventDefault();setFilter('all');window.setTimeout(()=>go('gallery'),0)}}>{L.gallery.video.label}<Arrow/></a>}
       </section>
 
+      <SolutionLab lang={lang} onQuote={quote}/>
       <section className="s-fit-section" id="paths" tabIndex={-1}><div className="s-container s-fit-grid">
         <div><Heading eyebrow={T.fitEyebrow} title={T.fitTitle} note={T.fitNote}/><div className="s-needs" role="group" aria-label={T.fitTitle}>{T.needs.map((label,i)=><button key={label} aria-pressed={need===i} onClick={()=>setNeed(i)}><span>0{i+1}</span>{label}<Icon name={['web','grid','ai'][i]}/></button>)}</div></div>
         <div className="s-recommendation" aria-live="polite"><div className="s-rec-top"><ServiceArtwork index={need} lang={lang}/><div className="s-rec-story"><p className="s-rec-label">{lang==='th'?'แนวทางที่เหมาะกับโจทย์นี้':'A direction for your next move'}</p><h3>{suggestion.title}</h3><p>{suggestion.text}</p></div></div><ul className="s-tags">{suggestion.tags.map(tag=><li key={tag}>{tag}</li>)}</ul><a className="s-text-link" href={suggestion.href.startsWith('#')?suggestion.href:BASE+suggestion.href} onClick={suggestion.href.startsWith('#')?e=>{e.preventDefault();go(suggestion.href.slice(1))}:undefined}>{suggestion.label}<Icon name={['web','grid','ai'][need]}/></a></div>
@@ -167,7 +183,7 @@ export default function Studio() {
 
       <section className="s-section s-container" id="services" tabIndex={-1}>
         <Heading eyebrow="WHAT WE DO" title={T.servicesTitle} note={T.servicesNote}/>
-        <div className="s-services">{D.services.map(s=><details className="s-service" key={s.id} id={s.id} tabIndex={-1}><summary><span className="s-service-emblem" aria-hidden="true"><Icon name={s.icon}/></span><span className="s-service-name"><strong>{s.title}</strong><small>{s.short}</small></span><span className="s-service-plus" aria-hidden="true">+</span></summary><div className="s-service-body"><div><ServiceArtwork kind={SERVICE_ART_KEYS[s.id]} lang={lang} className="s-artwork-service"/><p>{s.desc}</p><p className="s-service-price">{s.price}</p><small>{T.priceNote}</small></div><div><h4>{T.includes}</h4><ul>{s.includes.map(item=><li key={item}>{item}</li>)}</ul><button className="s-button s-button-dark" onClick={()=>quote(s.id)}>{T.quote}<Icon name="chat"/></button></div></div></details>)}</div>
+        <div className="s-services">{D.services.map(s=><details className="s-service" key={s.id} id={s.id} tabIndex={-1}><summary><span className="s-service-emblem" aria-hidden="true"><Icon name={s.icon}/></span><span className="s-service-name"><strong>{s.title}</strong><small>{s.short}</small></span><span className="s-service-plus" aria-hidden="true">+</span></summary><div className="s-service-body"><div><ServiceArtwork kind={SERVICE_ART_KEYS[s.id]} lang={lang} className="s-artwork-service"/><p>{s.desc}</p><p className="s-service-price">{s.price}</p><small>{T.priceNote}</small></div><div><h4>{T.includes}</h4><ul>{s.includes.map(item=><li key={item}>{item}</li>)}</ul><button className="s-button s-button-dark" onClick={()=>quote(s.id)}>{T.quote}<Icon name="chat"/></button><a className="s-text-link s-service-detail" href={servicePage(BASE,DIRECTORY.find(item=>item.service===s.id)?.slug||'web-app-automation',lang)}>{lang==='th'?'รายละเอียดบริการ':'Explore service'}<Arrow/></a></div></div></details>)}</div>
         <aside className="s-engagement" aria-labelledby="engagement-title"><h3 id="engagement-title">{T.agreementTitle}</h3><dl>{T.agreement.map(([title,body])=><div key={title}><dt>{title}</dt><dd>{body}</dd></div>)}</dl></aside>
         <details className="s-more-services" id="categories"><summary>{T.more}<span aria-hidden="true">+</span></summary><div className="s-category-grid">{CATS[lang].map(c=><div key={c.id}><h3>{c.title}</h3><ul>{c.items.map(item=><li key={item}>{item}</li>)}</ul></div>)}</div></details>
         <details className="s-packages" id="packs" tabIndex={-1}><summary>{T.budget}<span aria-hidden="true">+</span></summary><div className="s-package-grid">{PACKS[lang].map(p=><article key={p.id}><span className="s-kicker">PACK / {p.id}</span><h3>{p.title}</h3><strong>{p.price}</strong><p>{p.sub}</p><ul>{p.items.map(item=><li key={item}>{item}</li>)}</ul><button className="s-text-link" onClick={()=>quote(p.id)}>{T.quote}<Icon name="chat"/></button></article>)}</div></details>
@@ -182,7 +198,7 @@ export default function Studio() {
       </div></section>
     </main>
 
-    <footer className="s-footer"><div className="s-container"><div className="s-footer-top"><p>{T.footer}</p><a className="s-text-link" href="#top">{T.backTop}<span aria-hidden="true">↑</span></a></div><a className="s-footer-word" href="#top" aria-label="Sudo Command">sudo<Mark/></a><nav className="s-service-links" aria-label={T.more}>{SEARCH_PAGES.map(p=><a href={`${BASE}services/${p.slug}/`} key={p.slug}>{lang==='th'?p.label:`${p.en} (TH)`}</a>)}<a href={`${BASE}portfolio/`}>{T.portfolio}</a></nav><div className="s-footer-bottom"><span>© {new Date().getFullYear()} Sudo Command</span><span>BANGKOK, THAILAND</span><a href={`${BASE}privacy.html`}>{T.privacy}</a></div></div></footer>
+    <footer className="s-footer"><div className="s-container"><div className="s-footer-top"><p>{T.footer}</p><a className="s-text-link" href="#top">{T.backTop}<span aria-hidden="true">↑</span></a></div><a className="s-footer-word" href="#top" aria-label="Sudo Command">sudo<Mark/></a><nav className="s-service-links" aria-label={T.more}>{SEARCH_PAGES.map(p=><a href={servicePage(BASE,p.slug,lang)} key={p.slug}>{lang==='th'?p.label:p.en}</a>)}<a href={`${BASE}${lang==='en'?'en/':''}portfolio/`}>{T.portfolio}</a></nav><div className="s-footer-bottom"><span>© {new Date().getFullYear()} Sudo Command</span><span>BANGKOK, THAILAND</span><a href={`${BASE}privacy.html`}>{T.privacy}</a></div></div></footer>
     {!contactVisible && <div className="s-mobile-dock"><a href="#work">{T.seeWork}</a><a href={CONTACT.line} target="_blank" rel="noopener noreferrer">{T.direct}<Icon name="line"/></a></div>}
     {preview !== null && <ProjectPreview item={previewItem} index={typeof preview==='number'?preview:0} total={typeof preview==='number'?images.length:1} onNavigate={setPreview} onEnquire={enquireProject} labels={U} onClose={()=>setPreview(null)}/>}
     {palette&&<CommandPalette open={palette} onClose={closePalette} actions={actions} t={L}/>}

@@ -22,11 +22,13 @@ export function allowedScriptSource(attributes) {
   // Reject ambiguous encoded/control characters before URL normalization.
   if (/[&\\\s]/.test(value)) return false
   try {
-    const url = new URL(value, 'https://spnpeet.github.io/sudo-command/')
-    return url.origin === 'https://spnpeet.github.io' && /^\/sudo-command\/(?:theme\.js|assets\/[A-Za-z0-9_.-]+\.js)$/.test(url.pathname) && !url.search && !url.hash
+    const site = process.env.SITE_CUSTOM_DOMAIN === '1' ? 'https://sudocommand.com/' : 'https://spnpeet.github.io/sudo-command/'
+    const url = new URL(value, site)
+    const prefix = process.env.SITE_CUSTOM_DOMAIN === '1' ? '/' : '/sudo-command/'
+    return url.origin === new URL(site).origin && url.pathname.startsWith(prefix) && /^(?:theme\.js|assets\/[A-Za-z0-9_.-]+\.js)$/.test(url.pathname.slice(prefix.length)) && !url.search && !url.hash
   } catch { return false }
 }
-export const REQUIRED_PAGES = ['index.html','privacy.html','404.html','portfolio/index.html',...['website','seo','ads','web-app-automation','line-oa','google-sheets-excel','n8n-automation'].map(s => `services/${s}/index.html`)]
+export const REQUIRED_PAGES = ['index.html','privacy.html','404.html','portfolio/index.html','en/portfolio/index.html', ...['website','seo','ads','web-app-automation','line-oa','google-sheets-excel','n8n-automation','ai-readiness','ai-governance'].flatMap(s => [`services/${s}/index.html`,`en/services/${s}/index.html`])]
 export function inspect(html) {
   const errors = []
   const csp = html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)

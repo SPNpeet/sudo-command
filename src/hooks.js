@@ -7,6 +7,8 @@ const LANG_KEY = 'sc-lang'
 export function useLang() {
   const [lang, setLang] = useState(() => {
     try {
+      const requested = new URLSearchParams(window.location.search).get('lang')
+      if (requested === 'th' || requested === 'en') return requested
       const saved = localStorage.getItem(LANG_KEY)
       if (saved === 'th' || saved === 'en') return saved
       const nav = (navigator.language || '').toLowerCase()
@@ -20,6 +22,8 @@ export function useLang() {
   useEffect(() => {
     try {
       localStorage.setItem(LANG_KEY, lang)
+      const url = new URL(window.location.href)
+      if (url.searchParams.has('lang')) { url.searchParams.delete('lang'); window.history.replaceState(null, '', url) }
     } catch {
       /* โหมดส่วนตัวบางเบราว์เซอร์เขียนไม่ได้ ปล่อยผ่าน */
     }

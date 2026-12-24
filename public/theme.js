@@ -25,3 +25,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (event.target.closest('a')) menu.open = false
   })
 })
+
+try {
+  const pageLang=document.documentElement.dataset.pageLang
+  if(pageLang==='th'||pageLang==='en') localStorage.setItem('sc-lang',pageLang)
+} catch { /* preference storage is optional */ }
+document.addEventListener('click', event => {
+  const link=event.target.closest('a[data-language]')
+  if(!link) return
+  try { localStorage.setItem('sc-lang',link.dataset.language) } catch { /* optional */ }
+})
