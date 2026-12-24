@@ -2,9 +2,11 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlparse, unquote
-import sys
+import sys, os
 
-BASE = "https://spnpeet.github.io/sudo-command/"
+BASE = "https://sudocommand.com/" if os.environ.get("SITE_CUSTOM_DOMAIN") == "1" else "https://spnpeet.github.io/sudo-command/"
+BASE_HOST = urlparse(BASE).netloc
+BASE_PREFIX = urlparse(BASE).path
 class Page(HTMLParser):
     def __init__(self, text):
         super().__init__(convert_charrefs=True)
@@ -35,10 +37,10 @@ def validate(root):
                 continue
             if parsed.scheme in ("mailto", "tel") and not parsed.path:
                 failures.append(label + " (missing contact destination)")
-            if parsed.netloc != "spnpeet.github.io" or not parsed.path.startswith("/sudo-command/"):
+            if parsed.netloc != BASE_HOST or not parsed.path.startswith(BASE_PREFIX):
                 continue
             count += 1
-            target = (root / unquote(parsed.path[len("/sudo-command/"):])).resolve()
+            target = (root / unquote(parsed.path[len(BASE_PREFIX):])).resolve()
             if not target.is_relative_to(root):
                 failures.append(label + " (outside site root)")
                 continue

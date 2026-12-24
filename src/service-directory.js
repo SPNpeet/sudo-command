@@ -1,0 +1,12 @@
+export const DIRECTORY = [
+  {slug:'website', icon:'web', service:'svc-web', category:'01', th:['เว็บไซต์ธุรกิจ','เว็บไซต์บริษัท ร้านค้า และ Landing Page ที่ช่วยให้ลูกค้าเข้าใจและติดต่อได้เร็ว'], en:['Business websites','Corporate sites, online stores and landing pages built around customer decisions.']},
+  {slug:'web-app-automation', icon:'layers', service:'svc-auto', category:'02', th:['เว็บแอปและระบบหลังบ้าน','ระบบจอง คลังสินค้า งานปฏิบัติการ และแดชบอร์ดที่เชื่อมขั้นตอนงานจริง'], en:['Web apps & business systems','Booking, inventory, operations and dashboards built around your workflow.']},
+  {slug:'line-oa', icon:'line', service:'svc-line', category:'03', th:['LINE OA และ Chatbot','เชื่อมการสนทนา ออเดอร์ และข้อมูลสำหรับทีมดูแลลูกค้า'], en:['LINE OA & chatbots','Connect conversations, orders and information for customer service teams.']},
+  {slug:'n8n-automation', icon:'grid', service:'svc-auto', category:'04', th:['Automation และ n8n','ลดงานที่ทำซ้ำ เชื่อม API สร้างขั้นตอนอนุมัติและแจ้งเตือน'], en:['Workflow automation','Unify tools, automate repetitive steps and retain approval and monitoring.']},
+  {slug:'google-sheets-excel', icon:'ledger', service:'svc-sheets', category:'05', th:['ข้อมูลและแดชบอร์ด','Google Sheets, Excel และระบบรายงานที่ช่วยให้ตัวเลขพร้อมใช้'], en:['Data & dashboards','Google Sheets, Excel and reliable reporting for daily decisions.']},
+  {slug:'ads', icon:'ledger', service:'svc-ads', category:'06', th:['Google Ads และการวัดผล','ตรวจแคมเปญ วาง Conversion Tracking และสอนทีมให้ดูผลได้'], en:['Google Ads & measurement','Audit campaigns, plan conversion tracking and help teams understand performance.']},
+  {slug:'seo', icon:'search', service:'svc-web', category:'07', th:['SEO และการค้นหา','โครงสร้างหน้า เนื้อหา และข้อมูลสำหรับการค้นหาอย่างเป็นระบบ'], en:['SEO & search visibility','Structured pages, useful content and measurable organic discovery.']},
+  {slug:'ai-readiness', icon:'ai', service:'svc-readiness', category:'08', th:['AI และการจัดการข้อมูล','วางแผนใช้ AI จากข้อมูลและกระบวนการจริง พร้อมประเมินความเสี่ยง'], en:['AI readiness & data','Assess existing information and workflows before adopting AI.']},
+  {slug:'ai-governance', icon:'shield', service:'svc-dpo', category:'09', th:['AI Governance และ PDPA','จัดทำแนวทางการใช้ AI สิทธิ์ข้อมูล และสนับสนุนงานด้านธรรมาภิบาล'], en:['AI governance & privacy','Develop practical policies, data access rules and governance support.']},
+]
+export const servicePage = (base, slug, lang) => base + (lang === 'en' ? 'en/' : '') + 'services/' + slug + '/'

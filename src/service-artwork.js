@@ -15,6 +15,6 @@ export const SERVICE_ART_KEYS = {
   'svc-web':'website', 'svc-ads':'ads', 'svc-line':'line', 'svc-auto':'automation',
   'svc-sheets':'sheets', 'svc-readiness':'ai', 'svc-dpo':'governance',
   website:'website', seo:'seo', ads:'ads', 'line-oa':'line',
-  'google-sheets-excel':'sheets', 'web-app-automation':'automation', 'n8n-automation':'automation',
+  'google-sheets-excel':'sheets', 'web-app-automation':'automation', 'n8n-automation':'automation', 'ai-readiness':'ai', 'ai-governance':'governance',
 }
 export const artworkSrc = (key, width = 800) => `/sudo-command/illustrations/service-${key}-${width}.webp`

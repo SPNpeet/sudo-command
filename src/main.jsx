@@ -8,6 +8,7 @@ import './direction.css'
 import './brand-experience.css'
 import './editorial-refinement.css'
 import './managed-delivery.css'
+import './specialties.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
