@@ -34,3 +34,16 @@ test('all service pages link directly to the preselected project brief',async()=
   }
   assert.match(await readFile('src/Studio.jsx','utf8'),/id="project-brief" tabIndex=\{-1\}/)
 })
+
+test('public service detail pages have complete sharing metadata and bilingual Service schema',async()=>{
+  for(const lang of ['th','en']) for(const slug of ['website','web-app-automation','line-oa','n8n-automation','google-sheets-excel','ads','seo','ai-readiness','ai-governance']) {
+    const page=await readFile(join('dist', ...(lang==='en'?['en']:[]), 'services', slug,'index.html'),'utf8')
+    for(const field of ['og:site_name','og:image:width','og:image:height','og:image:alt','twitter:card','twitter:title','twitter:description','twitter:image']) assert.equal((page.match(new RegExp('(?:name|property)="'+field+'"','g'))||[]).length,1,field)
+    const graph=JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph']
+    const schema=graph.find(e=>e['@type']==='Service')
+    assert.ok(schema?.name && schema.description && schema.url.endsWith('/services/'+slug+'/'))
+  }
+  const home=await readFile('dist/index.html','utf8')
+  assert.match(home,/href="[^"]*en\/portfolio\/"/)
+  assert.match(home,/href="[^"]*en\/services\/website\/"/)
+})
