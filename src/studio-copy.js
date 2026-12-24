@@ -59,3 +59,6 @@ STUDIO.th.caseTypes.push("เครื่องคำนวณ · หน้า�
 STUDIO.en.caseTypes.push("Calculator · Actual screen","Marketplace · UI reconstruction","E-commerce · UI reconstruction");
 STUDIO.th.caseScope.push("Feed calculator · Growth planning","Price board · Marketplace · Orders","Catalog · Inventory · Order management");
 STUDIO.en.caseScope.push("Feed calculator · Growth planning","Price board · Marketplace · Orders","Catalog · Inventory · Order management");
+
+Object.assign(STUDIO.th,{hero1:"เว็บไซต์และระบบธุรกิจ",hero2:"ที่ใช้งานได้จริง",intro:"พัฒนาเว็บไซต์ เว็บแอป ระบบหลังบ้าน และ Automation ให้ตรงกับวิธีทำงานของธุรกิจคุณ ตั้งแต่แนวคิดจนถึงส่งมอบ",tagline:"SUDO COMMAND / DIGITAL ENGINEERING",start:"ปรึกษาโปรเจกต์",seeWork:"ดูผลงานของเรา"});
+Object.assign(STUDIO.en,{hero1:"Websites & systems.",hero2:"Built to work.",intro:"We design and develop websites, business applications and automation around the way your business works, from first brief to handover.",tagline:"SUDO COMMAND / DIGITAL ENGINEERING",start:"Discuss your project",seeWork:"Explore our work"});
