@@ -46,7 +46,7 @@ export default function Studio() {
   const [palette, setPalette] = useState(false)
   const [business, setBusiness] = useState('')
   const [brief, setBrief] = useState('')
-  const [service, setService] = useState(() => { const id = new URLSearchParams(window.location.search).get('service'); return DATA.th.services.some(s => s.id === id) ? id : '' })
+  const [service, setService] = useState(() => { const id = new URLSearchParams(window.location.search).get('service'); return [...DATA.th.services, ...PACKS.th].some(s => s.id === id) ? id : '' })
   const [copyStatus, setCopyStatus] = useState('')
   const [preview, setPreview] = useState(null)
   const [manualCopy, setManualCopy] = useState(false)
@@ -74,7 +74,7 @@ export default function Studio() {
     const element = document.getElementById(id)
     if (!element) return
     if (element.tagName === 'DETAILS') element.open = true
-    window.location.hash = id
+    if (window.location.hash !== '#'+id) window.history.pushState(null, '', '#'+id)
     element.focus({ preventScroll: true })
     element.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   }
@@ -92,22 +92,53 @@ export default function Studio() {
     document.addEventListener('keydown', onKey)
     document.addEventListener('pointerdown', onPointer)
     // Support existing shared section links after the React tree is mounted.
-    const followHash = () => {
-      if (['#gallery','#astro-trader','#truck-reels'].includes(window.location.hash)) setFilter('all')
-      window.setTimeout(() => {
+    let initialCancelled = false
+    let initialFrame = 0
+    let hashFrame = 0
+    const cancelInitial = () => { initialCancelled = true }
+    const followHash = (initial = false) => {
       let id
       try { id = decodeURIComponent(window.location.hash.slice(1)) } catch { return }
-      const target = document.getElementById(id)
-      if (target?.tagName === 'DETAILS') target.open = true
-      if (target) target.scrollIntoView({ behavior: 'instant' })
-      }, 0)
+      if (!id) return
+      // Old service links still land directly at the requested brief.
+      if (initial && id === 'contact' && new URLSearchParams(window.location.search).has('service')) {
+        id = 'project-brief'
+        window.history.replaceState(null, '', '#project-brief')
+      }
+      if (['gallery','astro-trader','truck-reels'].includes(id)) setFilter('all')
+      const align = () => {
+        const target = document.getElementById(id)
+        if (target?.tagName === 'DETAILS') target.open = true
+        target?.scrollIntoView({ behavior: initial || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' })
+      }
+      if (!initial) {
+        cancelInitial()
+        cancelAnimationFrame(hashFrame)
+        hashFrame = requestAnimationFrame(align)
+        return
+      }
+      align()
+      // Fonts and late layout may shift a cold deep link. Correct once the
+      // page settles, unless the visitor has already started interacting.
+      const settle = () => {
+        if (initialCancelled || window.location.hash !== '#'+id) return
+        cancelAnimationFrame(initialFrame)
+        initialFrame = requestAnimationFrame(() => {
+          if (!initialCancelled && window.location.hash === '#'+id) align()
+        })
+      }
+      document.fonts?.ready.then(settle)
+      if (document.readyState === 'complete') settle()
+      else window.addEventListener('load', settle, { once: true })
     }
-    followHash()
-    window.addEventListener('hashchange', followHash)
+    const onHashChange = () => followHash(false)
+    for (const type of ['pointerdown','wheel','touchstart','keydown']) window.addEventListener(type, cancelInitial, { passive: true, once: true })
+    followHash(true)
+    window.addEventListener('hashchange', onHashChange)
     const observer = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => setContactVisible(entry.isIntersecting), { threshold: 0 }) : null
     const contact = document.getElementById('contact')
     if (contact) observer?.observe(contact)
-    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onPointer); window.removeEventListener('hashchange', followHash); observer?.disconnect() }
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onPointer); window.removeEventListener('hashchange', onHashChange); cancelInitial(); cancelAnimationFrame(initialFrame); cancelAnimationFrame(hashFrame); for (const type of ['pointerdown','wheel','touchstart','keydown']) window.removeEventListener(type, cancelInitial); observer?.disconnect() }
   }, [])
   const actions = [
     ...NAV_IDS.map((id, i) => ({ id, icon: id === 'contact' ? 'chat' : 'arrow', label: T.nav[i], keywords: [id, ...(L.paletteKeywords?.[id] || [])], run: () => go(id) })),
@@ -124,8 +155,8 @@ export default function Studio() {
     try { await navigator.clipboard.writeText(textBrief); setCopyStatus(U.copyNext) }
     catch { setCopyStatus(T.copyError); setManualCopy(true); window.setTimeout(() => { briefPreview.current?.focus(); briefPreview.current?.select() }, 0) }
   }
-  const quote = (id) => { setService(id); setCopyStatus(''); go('contact'); window.setTimeout(()=>document.getElementById('brief-business')?.focus({preventScroll:true}),0) }
-  const enquireProject = () => { const title = previewItem.title; setBrief(value => `${value}${value?'\n\n':''}${lang==='th'?'สนใจงานลักษณะเดียวกับ':'Interested in work similar to'}: ${title}`.slice(0,1800)); setPreview(null); setCopyStatus(U.projectAdded); window.setTimeout(()=>{go('contact');document.getElementById('brief-message')?.focus({preventScroll:true})},0) }
+  const quote = (id) => { setService(id); setCopyStatus(''); go('project-brief'); window.setTimeout(()=>document.getElementById('brief-business')?.focus({preventScroll:true}),0) }
+  const enquireProject = () => { const title = previewItem.title; setBrief(value => `${value}${value?'\n\n':''}${lang==='th'?'สนใจงานลักษณะเดียวกับ':'Interested in work similar to'}: ${title}`.slice(0,1800)); setPreview(null); setCopyStatus(U.projectAdded); window.setTimeout(()=>{go('project-brief');document.getElementById('brief-message')?.focus({preventScroll:true})},0) }
   const normalize = text => text.normalize('NFKD').replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').toLocaleLowerCase().trim()
   const faqs = D.faqs.filter(f => normalize(`${f.q} ${f.a}`).includes(normalize(query)))
 
@@ -197,7 +228,7 @@ export default function Studio() {
       <section className="s-faq-section" id="faq" tabIndex={-1}><div className="s-container s-faq-grid"><div><Heading eyebrow="GOOD QUESTIONS" title={T.faqTitle} note={T.faqNote}/><div className="s-faq-search" role="search"><Icon name="search"/><input id="faq-search" type="search" aria-label={T.faqSearch} placeholder={T.faqSearch} value={query} onChange={e=>setQuery(e.target.value)}/>{query && <button type="button" aria-label={U.clear} onClick={()=>{setQuery('');document.getElementById('faq-search')?.focus()}}><Icon name="close"/></button>}</div><p className="s-search-count" role="status">{faqs.length} {U.faqCount}</p></div><div>{faqs.map(f=><details className="s-faq" key={f.q}><summary>{f.q}<span aria-hidden="true">+</span></summary><p>{f.a}</p></details>)}{!faqs.length&&<p role="status">{T.noFaq}</p>}</div></div></section>
 
       <section className="s-section s-container" id="contact" tabIndex={-1}><div className="s-contact-invitation" aria-hidden="true"><span>LET’S WORK TOGETHER.</span><span className="s-conversation-art"><span className="s-conversation-orbit"/><span className="s-conversation-bubble"><i/><i/><i/></span><span className="s-conversation-brand"><Mark/></span><svg className="s-conversation-spark" viewBox="0 0 24 24"><path d="M12 1c0 8-3 11-11 11 8 0 11 3 11 11 0-8 3-11 11-11C15 12 12 9 12 1Z" fill="currentColor"/></svg></span></div><div className="s-contact-grid"><div><Heading eyebrow={T.contactEyebrow} title={T.contactTitle} note={T.contactText}/><div className="s-contact-buttons"><External className="s-button s-button-green" href={CONTACT.line}>{T.direct}</External><External className="s-button s-button-outline" href={CONTACT.messenger}>{T.messenger}</External></div><div className="s-contact-address"><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}<Icon name="mail"/></a><a href={`tel:${CONTACT.phone}`}>061 169 9332<Icon name="phone"/></a><p>{T.location}</p></div><ServiceArtwork kind="brief" lang={lang} className="s-artwork-contact"/></div>
-        <div className="s-brief"><p className="s-kicker">PROJECT / START HERE</p><h3>{T.orBrief}</h3><p className="s-brief-help">{U.briefHelp}</p>{service && <p className="s-selected-service">{U.selected}: {serviceTitle}</p>}<label>{T.business}<input id="brief-business" autoComplete="organization" value={business} maxLength={120} placeholder={T.businessPh} onChange={e=>{setBusiness(e.target.value);setCopyStatus('')}}/></label><label>{T.need}<select value={service} onChange={e=>{setService(e.target.value);setCopyStatus('')}}><option value="">{T.remaining}</option>{D.services.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}{PACKS[lang].map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label><label>{T.brief}<textarea id="brief-message" value={brief} rows={4} maxLength={1800} placeholder={T.briefPh} onChange={e=>{setBrief(e.target.value);setCopyStatus('')}}/></label><div className="s-brief-actions"><a className="s-button s-button-dark" href={emailHref}>{T.email}<Icon name="mail"/></a></div><small>{T.emailNote}</small><div className="s-copy-line"><button type="button" onClick={copyBrief}><Icon name="copy"/>{U.copyLine}</button><a href={CONTACT.line} target="_blank" rel="noopener noreferrer"><Icon name="line"/>2. {T.direct}</a></div><p className="s-copy-status" role="status">{copyStatus}</p><details className="s-brief-preview" open={manualCopy} onToggle={e=>setManualCopy(e.currentTarget.open)}><summary>{U.briefPreview}</summary><textarea ref={briefPreview} readOnly value={textBrief} aria-label={U.briefPreview} rows={6}/></details></div>
+        <div className="s-brief" id="project-brief" tabIndex={-1}><p className="s-kicker">PROJECT / START HERE</p><h3>{T.orBrief}</h3><p className="s-brief-help">{U.briefHelp}</p>{service && <p className="s-selected-service">{U.selected}: {serviceTitle}</p>}<label>{T.business}<input id="brief-business" autoComplete="organization" value={business} maxLength={120} placeholder={T.businessPh} onChange={e=>{setBusiness(e.target.value);setCopyStatus('')}}/></label><label>{T.need}<select value={service} onChange={e=>{setService(e.target.value);setCopyStatus('')}}><option value="">{T.remaining}</option>{D.services.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}{PACKS[lang].map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label><label>{T.brief}<textarea id="brief-message" value={brief} rows={4} maxLength={1800} placeholder={T.briefPh} onChange={e=>{setBrief(e.target.value);setCopyStatus('')}}/></label><div className="s-brief-actions"><a className="s-button s-button-dark" href={emailHref}>{T.email}<Icon name="mail"/></a></div><small>{T.emailNote}</small><div className="s-copy-line"><button type="button" onClick={copyBrief}><Icon name="copy"/>{U.copyLine}</button><a href={CONTACT.line} target="_blank" rel="noopener noreferrer"><Icon name="line"/>2. {T.direct}</a></div><p className="s-copy-status" role="status">{copyStatus}</p><details className="s-brief-preview" open={manualCopy} onToggle={e=>setManualCopy(e.currentTarget.open)}><summary>{U.briefPreview}</summary><textarea ref={briefPreview} readOnly value={textBrief} aria-label={U.briefPreview} rows={6}/></details></div>
       </div></section>
     </main>
 

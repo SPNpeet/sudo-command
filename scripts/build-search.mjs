@@ -30,7 +30,7 @@ function relatedCasesHTML(slug,lang) {
   return '<section class="detail-related"><h2>'+(lang==='en'?'Related project examples':'ตัวอย่างโครงการที่เกี่ยวข้อง')+'</h2><div class="detail-case-grid">'+indices.map(i=>{const w=langData.works[i];return w?'<a class="detail-case-card detail-case-link" href="'+page+'#project-'+(i+1)+'"><p class="detail-specialty-kicker">'+esc(w.client)+'</p><h3>'+esc(w.title)+'</h3><span>'+(lang==='en'?'View project ↗':'ดูรายละเอียดโครงการ ↗')+'</span></a>':''}).join('')+'</div></section>'
 }
 const serviceToBrief={'website':'svc-web','seo':'svc-web','ads':'svc-ads','line-oa':'svc-line','web-app-automation':'svc-auto','n8n-automation':'svc-auto','google-sheets-excel':'svc-sheets','ai-readiness':'svc-readiness','ai-governance':'svc-dpo'}
-const briefLink=(slug,lang)=>base+'?service='+encodeURIComponent(serviceToBrief[slug]||'svc-auto')+'&lang='+lang+'#contact'
+const briefLink=(slug,lang)=>base+'?service='+encodeURIComponent(serviceToBrief[slug]||'svc-auto')+'&lang='+lang+'#project-brief'
 
 const projectImages = [0,3,1,5,2,8,9,10,null,7,6,4,4]
 const curtainAdsProject = DATA.th.works.findIndex(work => work.client.includes('CURTAIN STORY HOME') && work.tags.some(tag => tag.includes('รายเดือน')))
