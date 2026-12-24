@@ -8,6 +8,7 @@ import ClientShowcase from './ClientShowcase'
 import AdsProof from './AdsProof'
 import SolutionLab from './SolutionLab'
 import SystemHero from './SystemHero'
+import EditorialHero from './EditorialHero'
 import { curtainAdsPreview } from './curtain-ads'
 import ManagedDelivery from './ManagedDelivery'
 import ProjectPreview from './ProjectPreview'
@@ -150,9 +151,9 @@ export default function Studio() {
     </header>
 
     <main id="main" tabIndex={-1}>
-      <section className="s-hero s-container" id="top" tabIndex={-1}>
+      <section className="s-hero s-container s-hero-editorial" id="top" tabIndex={-1}>
         <div className="s-hero-heading"><p className="s-kicker"><span className="s-status-dot"/>{T.tagline}</p><h1>{T.hero1}<br/><span>{T.hero2}</span></h1><p className="s-hero-intro">{T.intro}</p><div className="s-hero-buttons"><a className="s-button s-button-green" href="#contact">{T.start}<Icon name="chat"/></a><a className="s-button s-button-quiet" href="#work">{T.seeWork}<Icon name="layers"/></a></div><nav className="s-hero-capabilities" aria-label={lang==='th'?'เลือกบริการ':'Explore services'}>{[['ads','Google Ads','ledger'],['website','Website','web'],['google-sheets-excel','Sheets / Excel','ledger'],['n8n-automation','Automation','grid'],['line-oa','LINE OA','line']].map(([slug,label,icon])=><a href={servicePage(BASE,slug,lang)} key={slug}>{label}<Icon name={icon}/></a>)}</nav><p className="s-hero-note">{T.note}</p></div>
-        <SystemHero lang={lang}/>
+        <EditorialHero lang={lang}/>
       </section>
 
       <section className="s-container s-specialties" aria-labelledby="specialties-title">
@@ -177,6 +178,7 @@ export default function Studio() {
       </section>
 
       <SolutionLab lang={lang} onQuote={quote}/>
+      <details className="s-container s-concept-disclosure"><summary>{lang==="th"?"สำรวจแนวคิดการเชื่อมระบบเพิ่มเติม":"Explore connected-system concepts"}<Icon name="arrow"/></summary><SystemHero lang={lang}/></details>
       <section className="s-fit-section" id="paths" tabIndex={-1}><div className="s-container s-fit-grid">
         <div><Heading eyebrow={T.fitEyebrow} title={T.fitTitle} note={T.fitNote}/><div className="s-needs" role="group" aria-label={T.fitTitle}>{T.needs.map((label,i)=><button key={label} aria-pressed={need===i} onClick={()=>setNeed(i)}><span>0{i+1}</span>{label}<Icon name={['web','grid','ai'][i]}/></button>)}</div></div>
         <div className="s-recommendation" aria-live="polite"><div className="s-rec-top"><ServiceArtwork index={need} lang={lang}/><div className="s-rec-story"><p className="s-rec-label">{lang==='th'?'แนวทางที่เหมาะกับโจทย์นี้':'A direction for your next move'}</p><h3>{suggestion.title}</h3><p>{suggestion.text}</p></div></div><ul className="s-tags">{suggestion.tags.map(tag=><li key={tag}>{tag}</li>)}</ul><a className="s-text-link" href={suggestion.href.startsWith('#')?suggestion.href:BASE+suggestion.href} onClick={suggestion.href.startsWith('#')?e=>{e.preventDefault();go(suggestion.href.slice(1))}:undefined}>{suggestion.label}<Icon name={['web','grid','ai'][need]}/></a></div>

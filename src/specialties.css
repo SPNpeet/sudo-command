@@ -95,3 +95,37 @@
 .s-payment-status{align-self:start;padding:3px 9px;border:1px solid var(--s-line);border-radius:999px;font-size:.76rem;font-weight:700}
 .s-payment-status.is-paid{color:#125f40;background:#def1e5}.s-payment-status.is-partial{color:#805710;background:#fff0ce}.s-payment-status.is-unpaid{color:#a02d42;background:#fde6ea}
 @media(max-width:680px){.s-payment-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.s-payment-metrics>div{padding:10px 6px}.s-payment-metrics strong{font-size:.92rem}.s-payment-row{grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 0;gap:8px}.s-payment-row>div:first-child{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}.s-payment-row button{grid-column:1/-1}.s-payment-row>div strong{font-size:.88rem}}
+/* Editorial hero: the brand visual is separated from real project evidence. */
+.s-hero.s-hero-editorial{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(28px,4vw,64px);align-items:center;padding-block:clamp(44px,5vw,80px) clamp(34px,4vw,58px);min-height:0}
+.s-hero-editorial .s-hero-heading{display:block;max-width:none;padding:0;isolation:auto}
+.s-hero-editorial .s-hero-heading::before{display:none}
+.s-hero-editorial .s-hero-heading>.s-kicker{letter-spacing:.13em;margin:0 0 27px;color:var(--s-muted);font-size:11px}
+.s-hero-editorial h1{font-size:clamp(42px,4.4vw,69px);font-weight:650;line-height:1.2;letter-spacing:-.045em;overflow-wrap:normal;margin:0}
+.s-hero-editorial h1>span{display:inline-block;color:var(--s-deep);padding-bottom:0}
+.s-hero-editorial h1>span::after{display:none}
+.s-hero-editorial .s-hero-intro{font-size:clamp(16px,1.5vw,18px)!important;line-height:1.75;max-width:43ch;margin-top:22px!important}
+.s-hero-editorial .s-hero-buttons{display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:12px;margin-top:25px!important}
+.s-hero-editorial .s-hero-capabilities{display:flex;flex-wrap:wrap;gap:7px;margin-top:27px;border:0;max-width:100%}
+.s-hero-editorial .s-hero-capabilities a{display:inline-flex;align-items:center;gap:8px;min-height:42px;border-radius:7px;padding:8px 11px;font-size:12px;line-height:1.3;white-space:nowrap;background:var(--s-paper)}
+.s-hero-editorial .s-hero-capabilities svg{width:15px;height:15px}
+.s-hero-editorial .s-hero-note{font-size:12px;line-height:1.6;margin:15px 0 0!important}
+.s-editorial-hero{min-width:0;width:100%;margin:0;align-self:center;display:flex;flex-direction:column;gap:0}
+.s-editorial-frame{background:#e3d6c5;border:1px solid var(--s-line);border-radius:12px 12px 0 0;overflow:hidden;position:relative;aspect-ratio:1.32}
+.s-editorial-frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 47%}
+.s-editorial-hero figcaption{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 20px 19px;border:1px solid var(--s-line);border-top:0;border-radius:0 0 12px 12px;background:var(--s-surface);min-width:0}
+.s-editorial-hero figcaption div{min-width:0;display:grid;gap:5px}
+.s-editorial-hero figcaption small{font-family:var(--mono);font-size:10px;letter-spacing:.09em;color:var(--s-muted)}
+.s-editorial-hero figcaption strong{font-size:clamp(15px,1.6vw,20px);line-height:1.45;font-weight:550}
+.s-editorial-hero figcaption a{width:48px;height:48px;display:grid;place-items:center;flex:none;color:var(--s-deep);border:1px solid var(--s-line);background:var(--s-paper);border-radius:50%;transition:background var(--motion-hover),border var(--motion-hover)}
+.s-editorial-hero figcaption a:hover,.s-editorial-hero figcaption a:focus-visible{background:var(--s-soft);border-color:var(--s-deep)}
+.s-editorial-hero figcaption a svg{width:21px;height:21px}
+.s-editorial-disclosure{font-size:10px;color:var(--s-muted);line-height:1.55;max-width:100%;margin:8px 0 0;text-align:right}
+.s-concept-disclosure{margin-bottom:36px;border:1px solid var(--s-line);border-radius:12px;background:var(--s-surface);padding:0 20px}
+.s-concept-disclosure>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;cursor:pointer;font-weight:600;list-style:none}
+.s-concept-disclosure>summary::-webkit-details-marker{display:none}.s-concept-disclosure>summary svg{height:18px;width:18px}
+.s-concept-disclosure[open]>summary svg{transform:rotate(90deg)}
+.s-concept-disclosure .system-hero{margin:0 auto 18px;max-width:780px;width:100%}
+@media(max-width:1050px){.s-hero.s-hero-editorial{gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.s-hero-editorial .s-hero-heading{display:block;padding:0}.s-hero-editorial h1{font-size:clamp(36px,4.6vw,55px)}.s-hero-editorial .s-hero-intro{margin-top:16px!important}.s-hero-editorial .s-hero-buttons{margin-top:18px!important}.s-editorial-frame{aspect-ratio:1.15}}
+@media(max-width:760px){.s-hero.s-hero-editorial{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;padding-block:32px 27px}.s-hero-editorial .s-hero-heading{display:block;max-width:100%;padding:0}.s-hero-editorial .s-hero-heading>.s-kicker{font-size:10px;margin-bottom:16px}.s-hero-editorial h1{font-size:clamp(34px,8.8vw,48px);line-height:1.22}.s-hero-editorial .s-hero-intro{margin-top:16px!important;font-size:16px!important}.s-hero-editorial .s-hero-buttons{margin-top:19px!important;gap:8px}.s-hero-editorial .s-hero-buttons .s-button{font-size:13px;padding-inline:14px}.s-hero-editorial .s-hero-capabilities{gap:6px;margin-top:19px}.s-hero-editorial .s-hero-capabilities a{min-height:36px;font-size:11px;padding:7px 9px}.s-hero-editorial .s-hero-note{font-size:11px;margin-top:12px!important}.s-editorial-frame{aspect-ratio:1.42}.s-editorial-hero figcaption{padding:13px 14px;gap:10px}.s-editorial-hero figcaption a{width:42px;height:42px}.s-editorial-hero figcaption small{font-size:9px}.s-editorial-disclosure{font-size:9px;margin-top:6px}.s-concept-disclosure{padding:0 12px}}
+/* On small screens, put the brand image before the secondary service directory. */
+@media(max-width:760px){.s-hero.s-hero-editorial{gap:15px}.s-hero-editorial .s-hero-heading{display:contents}.s-hero-editorial .s-hero-heading>.s-kicker{order:0;margin:0!important}.s-hero-editorial h1{order:1;margin:0!important}.s-hero-editorial .s-hero-intro{order:2;margin:0!important}.s-hero-editorial .s-hero-buttons{order:3;margin:2px 0 3px!important}.s-hero-editorial .s-editorial-hero{order:4}.s-hero-editorial .s-hero-capabilities{order:5;margin:2px 0 0!important}.s-hero-editorial .s-hero-note{order:6;margin:0!important}}
