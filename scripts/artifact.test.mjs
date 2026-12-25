@@ -47,3 +47,20 @@ test('public service detail pages have complete sharing metadata and bilingual S
   assert.match(home,/href="[^"]*en\/portfolio\/"/)
   assert.match(home,/href="[^"]*en\/services\/website\/"/)
 })
+
+test('website starting price stays consistent in Thai, English and service metadata', async()=>{
+  for(const lang of ['th','en']) {
+    const page=await readFile(join('dist', ...(lang==='en'?['en']:[]), 'services','website','index.html'),'utf8')
+    assert.match(page,/2,500/)
+    assert.match(page,/50,000\+/)
+    assert.doesNotMatch(page,/15,000[–-]50,000/)
+    const graph=JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph']
+    const schema=graph.find(e=>e['@type']==='Service')
+    assert.equal(schema.offers.price,2500)
+    assert.equal(schema.offers.priceCurrency,'THB')
+    assert.equal(schema.offers.highPrice,undefined)
+  }
+  const home=await readFile('dist/index.html','utf8')
+  assert.match(home,/2,500/)
+  assert.match(home,/"price"\s*:\s*2500/)
+})
