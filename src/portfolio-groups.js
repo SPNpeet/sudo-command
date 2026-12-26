@@ -3,7 +3,7 @@
 export const PORTFOLIO_GROUPS = [
   {id:'websites', icon:'web', projects:[1,2,5,11,13], cover:0, th:['เว็บไซต์และอีคอมเมิร์ซ','สร้างหน้าร้านออนไลน์ให้ลูกค้าเข้าใจสินค้าและติดต่อได้ง่าย'], en:['Websites & commerce','Online experiences that explain your offer and make enquiries easier.']},
   {id:'systems', icon:'layers', projects:[3,4,6,7,8,10], cover:5, th:['เว็บแอปและระบบธุรกิจ','จัดการเอกสาร สถานะงาน ออเดอร์ และข้อมูลสำหรับทีม'], en:['Web apps & business systems','Documents, job status, orders and data for operational teams.']},
-  {id:'marketing', icon:'search', projects:[12,14,15], cover:4, th:['การตลาดและช่องทางลูกค้า','เว็บไซต์ SEO, Google Ads และ LINE OA ที่วัดผลได้'], en:['Marketing & customer channels','Website SEO, paid search and LINE OA with measurable workflows.']},
+  {id:'marketing', icon:'marketing', projects:[12,14,15], cover:4, th:['การตลาดและช่องทางลูกค้า','เว็บไซต์ SEO, Google Ads และ LINE OA ที่วัดผลได้'], en:['Marketing & customer channels','Website SEO, paid search and LINE OA with measurable workflows.']},
   {id:'motion', icon:'play', projects:[9], cover:null, th:['วิดีโอและงานอัตโนมัติ','เชื่อม LINE, n8n และขั้นตอนผลิตวิดีโอที่เผยแพร่จริง'], en:['Motion & automation','LINE, n8n and production workflows shown through published reels.']},
 ]
 export const SERVICE_GROUPS = [

@@ -1,0 +1,6 @@
+# Sudo Command — Editorial Proof + Motion Theatre
+Three directions reviewed:
+1. Work & Co (https://work.co/) and ustwo (https://ustwo.com/): clear capabilities and outcomes, structured expertise, process, contact; useful for business buyers. Strong clarity but alone understated.
+2. AKQA (https://www.akqa.com/) and Instrument (https://www.instrument.com/): bold motion and recent work, immersive visual proof, separate Work/Services/About/Contact. Memorable but a large auto-playing hero can be heavy and distract.
+3. 21st (https://21st.dev/%40shadcnspace/components/bento-grid-features; https://mcp.21st.dev/%40isaiahbjork/components/portfolio-gallery): native layout inspiration, varied card sizes and image focus. Avoid random layouts, mandatory hover, copied templates.
+Chosen: editorial proof plus motion theatre, with cohesive original command-inspired symbols, a direct company index, large readable actual work, clickable published reel covers and compact optional workflow archive. No new libraries or autoplay. Preserve authentic portfolio, existing service pages, links, real starting price, disclosure labels and old project anchors. No fabricated staff, statistics, awards or testimonials.

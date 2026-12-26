@@ -8,6 +8,8 @@ import { SERVICE_ART, SERVICE_ART_KEYS, artworkSrc } from '../src/service-artwor
 import { CURTAIN_ADS } from '../src/curtain-ads.js'
 import { managedDeliveryHTML } from '../src/managed-delivery.js'
 import { PORTFOLIO_GROUPS, portfolioPage } from '../src/portfolio-groups.js'
+import { studioSymbols } from '../src/studio-symbols.js'
+import { STUDIO } from '../src/studio-copy.js'
 
 const base = 'https://spnpeet.github.io/sudo-command/'
 const esc = (s = '') => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;')
@@ -45,7 +47,7 @@ const projectPreview = (i, lang = "th") => {
   if (!image) return ''
   return '<figure class="detail-project-preview"><img src="'+esc(image.src)+'" alt="'+esc(image.title)+'" width="720" height="500" loading="lazy" decoding="async"><figcaption>'+esc(image.cap)+'</figcaption></figure>'
 }
-const css = ['src/brand-tokens.css','src/detail.css','src/brand-detail.css','src/managed-delivery.css','src/portfolio-pages.css'].map(file=>readFileSync(file,'utf8')).join('\n')
+const css = ['src/brand-tokens.css','src/detail.css','src/brand-detail.css','src/managed-delivery.css','src/portfolio-pages.css','src/studio-polish.css'].map(file=>readFileSync(file,'utf8')).join('\n')
 const cssVersion = createHash('sha256').update(css).digest('hex').slice(0, 12)
 function document(title, description, path, body, entities = []) {
   const url = base + path
@@ -53,7 +55,7 @@ function document(title, description, path, body, entities = []) {
   return `<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | Sudo Command</title><meta name="description" content="${esc(description)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${url}"><link rel="icon" href="/sudo-command/favicon.svg?v=original"><meta property="og:type" content="website"><meta property="og:locale" content="th_TH"><meta property="og:title" content="${esc(title)} | Sudo Command"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${base}og.png?v=20261224"><meta property="og:site_name" content="Sudo Command"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(title)} | Sudo Command"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)} | Sudo Command"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${base}og.png?v=20261224"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"><script src="/sudo-command/theme.js"></script><link rel="stylesheet" href="/sudo-command/search.css?v=${cssVersion}"><script type="application/ld+json">${json(schema)}</script></head><body><a class="skip" href="#main">ข้ามไปเนื้อหา</a><header class="detail-header"><a class="detail-brand" href="${base}" aria-label="Sudo Command หน้าหลัก"><img src="/sudo-command/favicon.svg?v=original" alt="" width="40" height="40"><span>sudo<span class="detail-brand-dot">.</span><small>COMMAND</small></span></a><a class="detail-contact" href="#contact">ปรึกษาโครงการ <svg width="20" height="20" class="detail-action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-6 4z"/></svg></a><details class="detail-menu"><summary aria-label="เมนูบริการและผลงาน"><span>เมนู</span><span class="detail-menu-icon" aria-hidden="true">☰</span></summary><div class="detail-menu-panel">${link(base,'หน้าหลัก')}${menu()}${link('#contact','ติดต่อ Sudo Command')}</div></details></header><main id="main" tabindex="-1"><p class="crumb">${link(base,'หน้าหลัก')} / ${esc(title)}</p><h1>${esc(title)}</h1>${body}${contact}</main><footer>${menu()}<p>© Sudo Command · ${link(`${base}privacy.html`,'นโยบายความเป็นส่วนตัว')}</p></footer></body></html>`
 }
 function save(path, html) {
-  if (path.startsWith('services/') || path.startsWith('portfolio/')) {
+  if (path.startsWith('services/') || path.startsWith('portfolio/') || path==='studio/') {
     const alternate=base+'en/'+path
     html=html.replace('<html lang="th">','<html lang="th" data-page-lang="th">').replace('</head>','<link rel="alternate" hreflang="th" href="'+base+path+'"><link rel="alternate" hreflang="en" href="'+alternate+'"></head>').replace('<a class="detail-contact"','<a class="detail-lang-link" data-language="en" hreflang="en" lang="en" href="'+alternate+'">EN</a><a class="detail-contact"')
   }
@@ -71,7 +73,7 @@ for (const page of SEARCH_PAGES) {
 }
 const workIcon = name => {
   const paths={web:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/>',layers:'<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',play:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>'}
-  return '<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+paths[name]+'</svg>'
+  return '<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+((studioSymbols[name]||[]).map(d=>'<path d="'+d+'"/>').join('')||paths[name])+'</svg>'
 }
 const workCard = (n, lang, group) => {
   const w=DATA[lang].works[n-1], image=L10N[lang].gallery.items[projectImages[n-1]], th=lang==='th'
@@ -100,7 +102,7 @@ save('portfolio/',document('ผลงานเว็บไซต์ เว็บ
 for(const group of PORTFOLIO_GROUPS){const path='portfolio/'+group.id+'/';save(path,document(group.th[0]+' · ผลงาน',group.th[1],path,categoryBody('th',group)))}
 
 const altLang = (href,label,lang) => '<a class="detail-lang-link" data-language="'+lang+'" hreflang="'+lang+'" lang="'+lang+'" href="'+esc(href)+'">'+esc(label)+'</a>'
-const englishNav = () => '<nav aria-label="Specialist services">'+SEARCH_PAGES.map(p=>link(base+'en/services/'+p.slug+'/',p.en)).join('')+link(base+'en/portfolio/','Portfolio')+'</nav>'
+const englishNav = () => '<nav aria-label="Specialist services">'+SEARCH_PAGES.map(p=>link(base+'en/services/'+p.slug+'/',p.en)).join('')+link(base+'en/portfolio/','Portfolio')+link(base+'en/studio/','About & process')+'</nav>'
 const englishContact = '<section id="contact"><h2>Discuss your project</h2><p>Tell us about your business, the problem to solve and your preferred timeline. We clarify scope before development.</p><nav aria-label="Contact Sudo Command">'+link('https://line.me/ti/p/~nongpeetza','Contact on LINE')+link('https://m.me/61590190966678','Messenger')+link('tel:+66611699332','Call 061 169 9332')+link('mailto:supanut6420@gmail.com','Email')+'</nav></section>'
 function englishDocument(title, description, path, alternate, body, entities=[]) {
   const url=base+path
@@ -116,6 +118,13 @@ for (const page of EN_SERVICES) {
 save('en/portfolio/',englishDocument('Selected projects & examples','Explore the Sudo Command portfolio, including business websites, systems, and privacy-safe demonstrations.','en/portfolio/','portfolio/',portfolioOverview('en')))
 for(const group of PORTFOLIO_GROUPS){const alt='portfolio/'+group.id+'/',path='en/'+alt;save(path,englishDocument(group.en[0]+' · Projects',group.en[1],path,alt,categoryBody('en',group)))}
 
+const studioBody=(lang)=>{
+ const th=lang==='th',t=STUDIO[lang],d=DATA[lang],prefix=base+(th?'':'en/')
+ const tiles=(items)=>'<div class="studio-overview-tiles">'+items.map(([a,b],i)=>'<article><span class="portfolio-film-label">0'+(i+1)+'</span><h3>'+esc(a)+'</h3><p>'+esc(b)+'</p></article>').join('')+'</div>'
+ return '<div class="studio-overview"><div class="studio-overview-hero"><div><p class="portfolio-film-label">SUDO / THE STUDIO</p><h2>'+esc(t.aboutTitle)+'</h2><p>'+esc(t.intro)+'</p><a class="studio-overview-cta" href="'+base+'?lang='+lang+'#project-brief">'+(th?'เตรียมโจทย์เพื่อประเมินงาน':'Prepare a project brief')+' →</a></div><img src="'+artworkSrc('planning')+'" alt="" width="800" height="800"></div><nav class="detail-jump">'+link('#values',th?'หลักการทำงาน':'Our principles')+link('#process',th?'ขั้นตอน':'Process')+link('#agreement',th?'ขอบเขต':'Scope')+link('#faq','FAQ')+link('#contact',th?'ติดต่อ':'Contact')+'</nav><section id="values"><h2>'+esc(t.aboutTitle)+'</h2>'+tiles(t.values)+'</section><section id="process"><h2>'+esc(t.processTitle)+'</h2>'+tiles(t.process)+'</section><section id="agreement"><h2>'+esc(t.agreementTitle)+'</h2>'+tiles(t.agreement)+'</section><section id="faq"><h2>'+esc(t.faqTitle)+'</h2>'+d.faqs.map(f=>'<details><summary>'+esc(f.q)+'</summary><p>'+esc(f.a)+'</p></details>').join('')+'</section><p>'+link(prefix+'portfolio/',th?'ดูผลงานจริง':'Explore reviewed work')+' · '+link(base+'privacy.html',th?'นโยบายความเป็นส่วนตัว':'Privacy policy')+'</p></div>'
+}
+save('studio/',document('รู้จัก Sudo Command และวิธีทำงาน','แนวทางและขั้นตอนการพัฒนาเว็บไซต์ ระบบธุรกิจ ขอบเขตงาน และการส่งมอบ','studio/',studioBody('th')))
+save('en/studio/',englishDocument('About Sudo Command & our approach','Our approach to digital projects, scope, development, review and handover.','en/studio/','studio/',studioBody('en')))
 const notFound = document('ไม่พบหน้านี้', 'กลับไปดูผลงานหรือคุยกับ Sudo Command', '404.html', `<p class="intro">ลิงก์นี้อาจเปลี่ยนไป เลือกกลับหน้าหลักหรือเปิดผลงานได้จากด้านล่าง</p><nav class="detail-jump">${link(base,'กลับหน้าหลัก')}${link(base+'portfolio/','ดูผลงานทั้งหมด')}</nav>`).replace('index,follow,max-image-preview:large','noindex,follow')
 writeFileSync('dist/404.html', notFound)
 // The normal React app replaces this useful, visible HTML after startup.
@@ -124,7 +133,7 @@ let homepage = readFileSync('dist/index.html','utf8')
 const fallback = `<header class="wrap"><h1>รับทำเว็บไซต์ เว็บแอป SEO และระบบอัตโนมัติ — Sudo Command</h1><p>รับงานออนไลน์ทั่วประเทศไทย · บางมด กรุงเทพฯ</p></header><main class="wrap"><section><h2>บริการสำหรับธุรกิจ</h2><ul>${SEARCH_PAGES.map(p=>`<li>${link(base+'services/'+p.slug+'/',p.title)}<p>${esc(p.description)}</p>${websitePricing(p.slug,'th')}</li>`).join('')}</ul></section><section><h2>ผลงานและโครงการที่พัฒนา</h2>${works}<p>${link(base+'portfolio/','ดูผลงานและภาพตัวอย่างทั้งหมด')}</p></section><section lang="en"><h2>Services in English</h2><ul>${EN_SERVICES.map(p=>`<li>${link(base+'en/services/'+p.slug+'/',p.title)}</li>`).join('')}</ul><p>${link(base+'en/portfolio/','English portfolio')}</p></section>${contact}</main>`
 homepage = homepage.replace('<div id="root"></div>', `<div id="root">${fallback}</div>`)
 writeFileSync('dist/index.html', homepage)
-const paths = ['', ...SEARCH_PAGES.map(p=>`services/${p.slug}/`),'portfolio/', ...PORTFOLIO_GROUPS.map(g=>'portfolio/'+g.id+'/'), ...EN_SERVICES.map(p=>`en/services/${p.slug}/`),'en/portfolio/', ...PORTFOLIO_GROUPS.map(g=>'en/portfolio/'+g.id+'/')]
+const paths = ['', 'studio/','en/studio/', ...SEARCH_PAGES.map(p=>`services/${p.slug}/`),'portfolio/', ...PORTFOLIO_GROUPS.map(g=>'portfolio/'+g.id+'/'), ...EN_SERVICES.map(p=>`en/services/${p.slug}/`),'en/portfolio/', ...PORTFOLIO_GROUPS.map(g=>'en/portfolio/'+g.id+'/')]
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(p=>`  <url><loc>${base+p}</loc></url>`).join('\n')}\n</urlset>\n`
 writeFileSync('dist/sitemap.xml',sitemap)
 console.log(`Generated ${paths.length} searchable pages, service metadata and sitemap.`)
