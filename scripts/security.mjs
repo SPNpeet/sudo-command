@@ -28,7 +28,7 @@ export function allowedScriptSource(attributes) {
     return url.origin === new URL(site).origin && url.pathname.startsWith(prefix) && /^(?:theme\.js|assets\/[A-Za-z0-9_.-]+\.js)$/.test(url.pathname.slice(prefix.length)) && !url.search && !url.hash
   } catch { return false }
 }
-export const REQUIRED_PAGES = ['index.html','privacy.html','404.html','portfolio/index.html','en/portfolio/index.html', ...['website','seo','ads','web-app-automation','line-oa','google-sheets-excel','n8n-automation','ai-readiness','ai-governance'].flatMap(s => [`services/${s}/index.html`,`en/services/${s}/index.html`])]
+export const REQUIRED_PAGES = ['index.html','privacy.html','404.html','portfolio/index.html','en/portfolio/index.html', ...['websites','systems','marketing','motion'].flatMap(g=>[`portfolio/${g}/index.html`,`en/portfolio/${g}/index.html`]), ...['website','seo','ads','web-app-automation','line-oa','google-sheets-excel','n8n-automation','ai-readiness','ai-governance'].flatMap(s => [`services/${s}/index.html`,`en/services/${s}/index.html`])]
 export function inspect(html) {
   const errors = []
   const csp = html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)
