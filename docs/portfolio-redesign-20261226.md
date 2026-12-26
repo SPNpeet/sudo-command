@@ -1,0 +1,10 @@
+# Sudo Command: compact conversion-focused portfolio refresh
+
+The previous homepage was a long work archive, with 11 visual examples followed by two full video galleries and additional full-width sections. This refresh makes the homepage an overview of four customer needs and four portfolio categories. It keeps the 15 existing project IDs; category destinations provide detail pages and all public evidence. Interactive demos (including Payment Tracking), the existing bilingual theme/menu, real reel selector, brief preselection, and legacy hashes remain available through native disclosure controls; any targeted hash opens its ancestors. No external dependencies or new hosting services.
+
+The visual pattern is original CSS informed by 21st.dev's [Portfolio Showcase Grid](https://dev.21st.dev/%40uiable/components/block-portfolio-9) (asymmetric visual weight), [Bento Grid Features](https://21st.dev/%40shadcnspace/components/bento-grid-features) (icon-led service categories), [Services Bento Grid](https://preview.21st.dev/%40d2studio/components/bento-04) (grouped capabilities), [Interactive Video Portfolio Scroller](https://dev.21st.dev/%40piyushxdev/components/interactive-video-portfolio-scroller) (cinematic hierarchy), and [Navigation Menu](https://dev.21st.dev/%40bundui/components/navigation-menu4) (icon-driven routes). These are design references only; no source or external components are copied, no new code license applies. The original brand icons and colors, approved project assets and public video covers are used. Real and synthetic portfolio evidence remains clearly differentiated.
+
+## Routes
+- `/portfolio/` and `/en/portfolio/`: all 15 projects, grouped and browsable, with old project anchors.
+- `/portfolio/{websites,systems,marketing,motion}/` and English equivalents: detail view filtered to each category; Motion includes all 12 exact linked published reel covers.
+- Existing nine service pages in Thai/English and privacy/contact links unchanged. Existing `#project-brief`, `#service-id`, `#payment-demo`, `#gallery`, `#astro-trader`, `#truck-reels`, `#faq` and process links remain functional.

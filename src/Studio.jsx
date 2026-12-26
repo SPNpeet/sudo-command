@@ -15,6 +15,8 @@ import ProjectPreview from './ProjectPreview'
 import { useLang, useTheme } from './hooks'
 import { SEARCH_PAGES } from './search-pages'
 import { DIRECTORY, servicePage } from './service-directory'
+import { PORTFOLIO_GROUPS, SERVICE_GROUPS, portfolioPage } from './portfolio-groups'
+import { REELS, ASTRO_REELS } from './reels'
 import Icon from './Icon'
 import CommandPalette from './CommandPalette'
 import { SERVICE_ART, SERVICE_ART_KEYS, artworkSrc } from './service-artwork'
@@ -22,7 +24,6 @@ const BASE = '/sudo-command/'
 const CONTACT = { line: 'https://line.me/ti/p/~nongpeetza', messenger: 'https://m.me/61590190966678', email: 'supanut6420@gmail.com', phone: '+66611699332' }
 const NAV_IDS = ['work', 'services', 'process', 'faq', 'contact']
 const TYPE = ['web', 'app', 'app', 'web', 'web', 'app', 'web', 'app', 'app', 'app', 'app']
-const PORTFOLIO_CASE = [1,3,5,2,13,4,11,10,6,7,8]
 
 function Mark({ className = '' }) {
   return <img className={`s-mark ${className}`} src={`${BASE}favicon.svg?v=original`} width="100" height="100" alt="" aria-hidden="true"/>
@@ -40,7 +41,6 @@ function ServiceArtwork({ index, kind, lang, className = '' }) {
 export default function Studio() {
   const [lang, setLang] = useLang()
   const [theme, setTheme] = useTheme()
-  const [filter, setFilter] = useState('all')
   const [need, setNeed] = useState(0)
   const [query, setQuery] = useState('')
   const [palette, setPalette] = useState(false)
@@ -58,7 +58,6 @@ export default function Studio() {
   const images = L.gallery.items
   const previewItem = typeof preview === 'number' ? images[preview] : curtainAdsPreview(lang)
   const cases = images.map((item, index) => ({ ...item, number: index + 1, type: TYPE[index] || 'web', typeLabel: T.caseTypes[index] || T.filters[1] }))
-  const visibleCases = cases.filter(item => filter === 'all' || item.type === filter)
   const suggestion = T.suggestions[need]
   const closePalette = useCallback(() => setPalette(false), [])
   const switchLanguage = () => {
@@ -73,7 +72,7 @@ export default function Studio() {
     closeMenu()
     const element = document.getElementById(id)
     if (!element) return
-    if (element.tagName === 'DETAILS') element.open = true
+    for (let node = element; node; node = node.parentElement) if (node.tagName === 'DETAILS') node.open = true
     if (window.location.hash !== '#'+id) window.history.pushState(null, '', '#'+id)
     element.focus({ preventScroll: true })
     element.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
@@ -105,10 +104,9 @@ export default function Studio() {
         id = 'project-brief'
         window.history.replaceState(null, '', '#project-brief')
       }
-      if (['gallery','astro-trader','truck-reels'].includes(id)) setFilter('all')
       const align = () => {
         const target = document.getElementById(id)
-        if (target?.tagName === 'DETAILS') target.open = true
+        for (let node = target; node; node = node.parentElement) if (node.tagName === 'DETAILS') node.open = true
         target?.scrollIntoView({ behavior: initial || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' })
       }
       if (!initial) {
@@ -143,7 +141,7 @@ export default function Studio() {
   const actions = [
     ...NAV_IDS.map((id, i) => ({ id, icon: id === 'contact' ? 'chat' : 'arrow', label: T.nav[i], keywords: [id, ...(L.paletteKeywords?.[id] || [])], run: () => go(id) })),
     ...D.services.map(s => ({ id: s.id, icon: s.icon, label: s.title, hint: s.short, run: () => go(s.id) })),
-    { id: 'gallery', icon: 'web', label: T.filters[3], keywords: ['n8n', 'LINE', 'video', 'คลิป'], run: () => { setFilter('all'); window.setTimeout(() => go('gallery'), 0) } },
+    { id: 'gallery', icon: 'web', label: T.filters[3], keywords: ['n8n', 'LINE', 'video', 'คลิป'], run: () => go('gallery') },
     { id: 'packs', icon: 'tag', label: T.budget, run: () => go('packs') },
     { id: 'portfolio', icon: 'web', label: T.portfolio, run: () => { window.location.href = BASE + (lang==='en'?'en/':'') + 'portfolio/' } },
     ...SEARCH_PAGES.map(p => ({ id: 'page-' + p.slug, icon: 'web', label: lang === 'th' ? p.label : p.en, hint: '↗', run: () => { window.location.href = servicePage(BASE,p.slug,lang) } })),
@@ -164,7 +162,7 @@ export default function Studio() {
     <a className="s-skip" href="#main">{L.ui.skip}</a>
     <header className="s-topbar">
       <a className="s-brand" href="#top" aria-label="Sudo Command"><Mark/><span>sudo<span className="s-brand-dot">.</span><small>COMMAND</small></span></a>
-      <nav className="s-desktop-nav" aria-label={L.ui.mainLabel}>{NAV_IDS.slice(0, 3).map((id,i)=><a href={`#${id}`} key={id}>{T.nav[i]}</a>)}</nav>
+      <nav className="s-desktop-nav" aria-label={L.ui.mainLabel}><a href="#services">{T.nav[1]}</a><a href={portfolioPage(BASE,lang)}>{T.nav[0]}</a><a href={portfolioPage(BASE,lang,'motion')}>{lang==='th'?'วิดีโอ':'Motion'}</a></nav>
       <div className="s-header-actions">
         <a className="s-button s-button-dark s-header-cta" href="#contact">{T.start}<Icon name="chat"/></a>
         <button className="s-icon-button" onClick={()=>setPalette(true)} aria-label={L.ui.searchTitle}><Icon name="search"/></button>
@@ -173,8 +171,8 @@ export default function Studio() {
           <summary ref={menuSummary}><span className="s-menu-lines" aria-hidden="true"/><span className="sr-only">{T.menu}</span></summary>
           <div className="s-menu-panel">
             <button className="s-menu-close" onClick={()=>{closeMenu();menuSummary.current?.focus()}}>{T.close}<Icon name="close"/></button>
-            <nav aria-label={T.menu}>{NAV_IDS.map((id,i)=><a key={id} href={`#${id}`} onClick={closeMenu}><span>0{i+1}</span>{T.nav[i]}<Arrow/></a>)}</nav>
-            <a href={`${BASE}${lang==='en'?'en/':''}portfolio/`}>{T.portfolio}<Arrow/></a><a href="#specialties-title" onClick={closeMenu}>{lang==='th'?'บริการเฉพาะทาง':'Specialist services'}<Arrow/></a>
+            <nav aria-label={T.menu}>{[[T.nav[1],'#services','grid'],[T.nav[0],portfolioPage(BASE,lang),'layers'],[lang==='th'?'วิดีโอและงานอัตโนมัติ':'Motion & automation',portfolioPage(BASE,lang,'motion'),'play'],[T.nav[2],'#process','check'],[T.nav[3],'#faq','chat'],[T.nav[4],'#contact','phone']].map(([label,href,icon])=><a key={href} href={href} onClick={closeMenu}><span className="s-nav-icon"><Icon name={icon}/></span>{label}<Arrow/></a>)}</nav>
+
             <label className="s-theme-label">{T.theme}<select value={theme} onChange={e=>setTheme(e.target.value)}>{['system','light','dark'].map((v,i)=><option value={v} key={v}>{T.themes[i]}</option>)}</select></label>
           </div>
         </details>
@@ -183,49 +181,41 @@ export default function Studio() {
 
     <main id="main" tabIndex={-1}>
       <section className="s-hero s-container s-hero-editorial" id="top" tabIndex={-1}>
-        <div className="s-hero-heading"><p className="s-kicker"><span className="s-status-dot"/>{T.tagline}</p><h1>{T.hero1}<br/><span>{T.hero2}</span></h1><p className="s-hero-intro">{T.intro}</p><div className="s-hero-buttons"><a className="s-button s-button-green" href="#contact">{T.start}<Icon name="chat"/></a><a className="s-button s-button-quiet" href="#work">{T.seeWork}<Icon name="layers"/></a></div><nav className="s-hero-capabilities" aria-label={lang==='th'?'เลือกบริการ':'Explore services'}>{[['ads','Google Ads','ledger'],['website','Website','web'],['google-sheets-excel','Sheets / Excel','ledger'],['n8n-automation','Automation','grid'],['line-oa','LINE OA','line']].map(([slug,label,icon])=><a href={servicePage(BASE,slug,lang)} key={slug}>{label}<Icon name={icon}/></a>)}</nav><p className="s-hero-note">{T.note}</p></div>
+        <div className="s-hero-heading"><p className="s-kicker"><span className="s-status-dot"/>{T.tagline}</p><h1>{T.hero1}<br/><span>{T.hero2}</span></h1><p className="s-hero-intro">{T.intro}</p><div className="s-hero-buttons"><a className="s-button s-button-green" href="#contact">{T.start}<Icon name="chat"/></a><a className="s-button s-button-quiet" href={portfolioPage(BASE,lang)}>{T.seeWork}<Icon name="layers"/></a></div><a className="s-hero-service-link" href="#services"><Icon name="grid"/>{lang==='th'?'เลือกบริการที่เหมาะกับธุรกิจ':'Find the right service'}<Icon name="chevron"/></a><p className="s-hero-note">{T.note}</p></div>
         <EditorialHero lang={lang}/>
       </section>
 
-      <section className="s-container s-specialties" aria-labelledby="specialties-title">
+      <section className="s-container s-specialties s-service-directory" id="services" tabIndex={-1} aria-labelledby="specialties-title">
         <header className="s-specialties-head"><div><p className="s-kicker">SPECIALIST SOLUTIONS / 01–09</p><h2 id="specialties-title">{lang === 'th' ? 'เลือกจากโจทย์ธุรกิจของคุณ' : 'Find the right solution'}</h2></div><p>{lang === 'th' ? 'ทุกบริการมีหน้ารายละเอียดเฉพาะทาง พร้อมตัวอย่างขอบเขตงาน และวิธีเริ่มต้น' : 'Explore focused service pages, example deliverables and the first steps for your project.'}</p></header>
-        <div className="s-specialty-grid">{DIRECTORY.map(item => <a key={item.slug} className="s-specialty-card" href={servicePage(BASE,item.slug,lang)}><span className="s-specialty-top"><span className="s-specialty-icon"><Icon name={item.icon}/></span><span className="s-kicker">/{item.category}</span></span><h3>{item[lang][0]}</h3><p>{item[lang][1]}</p><span className="s-specialty-link">{lang === 'th' ? 'รายละเอียดบริการ' : 'Explore service'}<Arrow/></span></a>)}</div>
+        <div className="s-service-bento">{SERVICE_GROUPS.map((group,i)=><article className={'s-service-group s-group-'+group.id} key={group.id}><div className="s-group-head"><span className="s-group-icon"><Icon name={group.icon}/></span><span className="s-kicker">0{i+1} / {['GROW','OPERATE','CONNECT','AI'][i]}</span></div><h3>{group[lang][0]}</h3><p>{group[lang][1]}</p><div className="s-group-links">{group.slugs.map(slug=>{const item=DIRECTORY.find(x=>x.slug===slug);return <a key={slug} href={servicePage(BASE,slug,lang)}><Icon name={item.icon}/><span>{item[lang][0]}</span><Arrow/></a>})}</div></article>)}</div>
+        <a className="s-text-link s-service-more-link" href="#service-details" onClick={e=>{e.preventDefault();go('service-details')}}>{lang==='th'?'ดูขอบเขตงาน ราคาเบื้องต้น และแพ็กเกจ':'Explore scope, pricing and packages'}<Arrow/></a>
       </section>
-      <div className="s-ribbon" aria-hidden="true">{T.ribbon.map(s=><span key={s}><Mark/>{s}</span>)}</div>
+      <section className="s-section s-container s-featured-work" id="work" tabIndex={-1}>
+        <div className="s-heading-row"><Heading eyebrow="02 / SELECTED WORK" title={lang==='th'?'ผลงานจริง เลือกตามโจทย์ธุรกิจ':'Find work like yours.'} note={lang==='th'?'เลือกประเภทงานที่ใกล้กับโจทย์ธุรกิจของคุณ ตัวอย่างและรายละเอียดทั้ง 15 ผลงานอยู่ในพอร์ต':'Start with a project category. Explore all 15 projects in the portfolio.'}/><a className="s-button s-button-dark" href={portfolioPage(BASE,lang)}>{lang==='th'?'เปิดพอร์ตทั้ง 15 ผลงาน':'Explore all 15 projects'}<Arrow/></a></div>
+        <div className="s-work-bento">{PORTFOLIO_GROUPS.map((g,i)=>{const item=g.cover!==null?cases[g.cover]:null;return <article key={g.id} className={'s-work-tile s-work-'+g.id}><a className="s-work-cover" href={portfolioPage(BASE,lang,g.id)} aria-label={g[lang][0]}>{item?<img src={item.src} alt={item.title} width="720" height="500" loading="lazy" decoding="async"/>:<div className="s-motion-covers">{[REELS[0],ASTRO_REELS[0],REELS[1]].map(r=><img key={r.id} src={r.poster} alt="" width="180" height="320" loading="lazy" decoding="async"/>)}</div>}<span className="s-work-view"><Icon name={g.icon}/>{g.id==='motion'?'12 REELS':item.flowOnly?(lang==='th'?'ตัวอย่างจำลอง':'Labeled demo'):(lang==='th'?'ภาพผลงาน':'Project example')}</span><span className="s-work-open"><Arrow/></span></a><div className="s-work-meta"><span className="s-kicker">0{i+1} / {g.id.toUpperCase()}</span><h3>{g[lang][0]}</h3><p>{g[lang][1]}</p><div className="s-work-actions"><a href={portfolioPage(BASE,lang,g.id)}>{lang==='th'?'ดูผลงานหมวดนี้':'Browse category'}<Arrow/></a>{item&&<button type="button" onClick={()=>setPreview(item.number-1)}>{U.preview}<Icon name="search"/></button>}</div></div></article>})}</div>
+        <details className="s-inline-archive s-ads-archive"><summary><Icon name="ledger"/>{lang==='th'?'ตัวอย่างผลการดูแล Google Ads':'Google Ads project evidence'}<Icon name="chevron"/></summary><AdsProof lang={lang} onPreview={()=>setPreview('curtain-ads')}/></details><div className="s-featured-note"><Icon name="shield"/><span>{lang==='th'?'ใช้ภาพจริงที่ตรวจสอบแล้ว หรือภาพจำลองที่ระบุชัด ไม่มีข้อมูลหรือสิทธิ์เข้าถึงระบบลูกค้า':'Reviewed public screens and clearly labeled mockups; no private client data or system access.'}</span></div>
+        <details className="s-inline-archive" id="gallery"><summary><Icon name="play"/>{lang==='th'?'เลือกชมคลิปตัวอย่างได้ที่นี่':'Explore the interactive reel archive'}<Icon name="chevron"/></summary><article className="s-automation" tabIndex={-1}><ReelShowcase lang={lang}/><div className="s-auto-copy"><p className="s-kicker">n8n / LINE / AUTO PUBLISH</p><h3>{T.autoTitle}</h3><p>{T.autoNote}</p><External className="s-button s-button-green" icon="play" href={L.gallery.video.href}>{T.watch}</External><a className="s-auto-extra" href={L.gallery.video.extraHref} target="_blank" rel="noopener noreferrer">{L.gallery.video.extraLabel}<Arrow/></a></div><div className="s-auto-visual"><ServiceArtwork index={1} lang={lang} className="s-artwork-auto"/><div className="s-auto-symbol" aria-hidden="true"><Mark/><span>→</span><Icon name="line"/></div><ol>{T.autoSteps.map((step,i)=><li key={step}><span>0{i+1}</span>{step}{i===1&&<b>2h</b>}</li>)}</ol><p>{T.autoFoot}</p></div></article></details>
+      </section>
       <ClientShowcase lang={lang}/>
-      <section className="s-section s-container" id="work" tabIndex={-1}>
-        <div className="s-heading-row"><Heading eyebrow={T.workEyebrow} title={T.workTitle} note={T.workNote}/><a className="s-text-link" href={`${BASE}${lang==='en'?'en/':''}portfolio/`}>{T.workAll}<Arrow/></a></div>
-        <div className="s-filter-bar"><div className="s-filters" role="group" aria-label={T.nav[0]}>{['all','web','app','auto'].map((value,i)=><button aria-pressed={filter===value} onClick={()=>setFilter(value)} key={value}>{T.filters[i]}</button>)}</div><span className="s-counter" role="status">{visibleCases.length + (filter==='all'||filter==='auto'?2:0)} {T.resultCount}</span></div>
-        <div className="s-case-grid">{visibleCases.map(item=><article className="s-case" key={item.src}>
-          <button type="button" className="s-case-image" onClick={() => setPreview(item.number - 1)} aria-label={`${U.preview}: ${item.title}`}><img src={item.src} alt={item.title} width="720" height="500" loading="lazy" decoding="async"/><span className="s-case-arrow"><Icon name="search"/></span></button>
-          <div className="s-case-caption"><div><span className="s-kicker">{item.typeLabel}</span><h3>{item.title}</h3></div><span className="s-case-number">/{String(item.number).padStart(2,'0')}</span></div><p>{item.cap}</p><dl className="s-case-scope"><dt>{T.deliverableLabel}</dt><dd>{T.caseScope[item.number-1]}</dd></dl><div className="s-case-actions"><button className="s-text-link" onClick={() => setPreview(item.number - 1)}>{U.preview}<Icon name="search"/></button><a className="s-text-link" href={BASE+(lang==="en"?"en/":"")+"portfolio/#project-"+PORTFOLIO_CASE[item.number-1]}>{lang==="th"?"รายละเอียดโครงการ":"Project details"}<Arrow/></a>{item.number===9 && <a className="s-text-link" href="https://spnpeet.github.io/T-Ded/#/calc" target="_blank" rel="noopener noreferrer">{lang==="th"?"ลองเครื่องคำนวณจริง":"Try public calculator"}<Arrow/></a>}{item.number===8 && <a className="s-text-link" href="#payment-demo">{lang==="th"?"ทดลอง Payment Tracking":"Try payment tracking"}<Arrow/></a>}{item.href && <a className="s-text-link" href={item.href} target="_blank" rel="noopener noreferrer">{U.visit}<span aria-hidden="true">↗</span><span className="sr-only">{U.newTab}</span></a>}</div>
-        {item.number===5 && <AdsProof lang={lang} onPreview={()=>setPreview('curtain-ads')}/>}</article>)}</div>
-        {(filter==='all'||filter==='auto') && <article className="s-automation" id="gallery" tabIndex={-1}>
-          <ReelShowcase lang={lang}/>
-          <div className="s-auto-copy"><p className="s-kicker">n8n / LINE / AUTO PUBLISH</p><h3>{T.autoTitle}</h3><p>{T.autoNote}</p><External className="s-button s-button-green" icon="play" href={L.gallery.video.href}>{T.watch}</External><a className="s-auto-extra" href={L.gallery.video.extraHref} target="_blank" rel="noopener noreferrer">{L.gallery.video.extraLabel}<Arrow/></a></div>
-          <div className="s-auto-visual"><ServiceArtwork index={1} lang={lang} className="s-artwork-auto"/><div className="s-auto-symbol" aria-hidden="true"><Mark/><span>→</span><Icon name="line"/></div><ol>{T.autoSteps.map((step,i)=><li key={step}><span>0{i+1}</span>{step}{i===1&&<b>2h</b>}</li>)}</ol><p>{T.autoFoot}</p></div>
-        </article>}
-        {filter!=='all' && filter!=='auto' && <a className="s-text-link s-auto-reveal" href="#gallery" onClick={e=>{e.preventDefault();setFilter('all');window.setTimeout(()=>go('gallery'),0)}}>{L.gallery.video.label}<Arrow/></a>}
-      </section>
-
+      <details className="s-container s-home-disclosure" id="try-tools"><summary><span className="s-home-disc-icon"><Icon name="grid"/></span><span><strong>{lang==='th'?'ลองระบบและเลือกแนวทาง':'Try a workflow and explore solutions'}</strong><small>{lang==='th'?'เดโมระบบจำลอง · คำนวณเวลา · Payment Tracking':'Synthetic workflow demo · time estimator · Payment Tracking'}</small></span><Icon name="chevron"/></summary>
       <SolutionLab lang={lang} onQuote={quote}/>
       <details className="s-container s-concept-disclosure"><summary>{lang==="th"?"สำรวจแนวคิดการเชื่อมระบบเพิ่มเติม":"Explore connected-system concepts"}<Icon name="arrow"/></summary><SystemHero lang={lang}/></details>
       <section className="s-fit-section" id="paths" tabIndex={-1}><div className="s-container s-fit-grid">
         <div><Heading eyebrow={T.fitEyebrow} title={T.fitTitle} note={T.fitNote}/><div className="s-needs" role="group" aria-label={T.fitTitle}>{T.needs.map((label,i)=><button key={label} aria-pressed={need===i} onClick={()=>setNeed(i)}><span>0{i+1}</span>{label}<Icon name={['web','grid','ai'][i]}/></button>)}</div></div>
         <div className="s-recommendation" aria-live="polite"><div className="s-rec-top"><ServiceArtwork index={need} lang={lang}/><div className="s-rec-story"><p className="s-rec-label">{lang==='th'?'แนวทางที่เหมาะกับโจทย์นี้':'A direction for your next move'}</p><h3>{suggestion.title}</h3><p>{suggestion.text}</p></div></div><ul className="s-tags">{suggestion.tags.map(tag=><li key={tag}>{tag}</li>)}</ul><a className="s-text-link" href={suggestion.href.startsWith('#')?suggestion.href:BASE+suggestion.href} onClick={suggestion.href.startsWith('#')?e=>{e.preventDefault();go(suggestion.href.slice(1))}:undefined}>{suggestion.label}<Icon name={['web','grid','ai'][need]}/></a></div>
-      </div></section>
+      </div></section></details>
 
-      <section className="s-section s-container" id="services" tabIndex={-1}>
+      <details className="s-container s-home-disclosure" id="service-details" tabIndex={-1}><summary><span className="s-home-disc-icon"><Icon name="tag"/></span><span><strong>{lang==='th'?'รายละเอียดบริการและราคา':'Service details and pricing'}</strong><small>{lang==='th'?'ขอบเขตงาน · แพ็กเกจ · สิ่งที่จะได้รับ':'Scope · packages · deliverables'}</small></span><Icon name="chevron"/></summary><section className="s-section s-container" tabIndex={-1}>
         <Heading eyebrow="WHAT WE DO" title={T.servicesTitle} note={T.servicesNote}/>
         <div className="s-services">{D.services.map(s=><details className="s-service" key={s.id} id={s.id} tabIndex={-1}><summary><span className="s-service-emblem" aria-hidden="true"><Icon name={s.icon}/></span><span className="s-service-name"><strong>{s.title}</strong><small>{s.short}</small></span><span className="s-service-plus" aria-hidden="true">+</span></summary><div className="s-service-body"><div><ServiceArtwork kind={SERVICE_ART_KEYS[s.id]} lang={lang} className="s-artwork-service"/><p>{s.desc}</p><p className="s-service-price">{s.price}</p><small>{T.priceNote}</small></div><div><h4>{T.includes}</h4><ul>{s.includes.map(item=><li key={item}>{item}</li>)}</ul><button className="s-button s-button-dark" onClick={()=>quote(s.id)}>{T.quote}<Icon name="chat"/></button><a className="s-text-link s-service-detail" href={servicePage(BASE,DIRECTORY.find(item=>item.service===s.id)?.slug||'web-app-automation',lang)}>{lang==='th'?'รายละเอียดบริการ':'Explore service'}<Arrow/></a></div></div></details>)}</div>
         <aside className="s-engagement" aria-labelledby="engagement-title"><h3 id="engagement-title">{T.agreementTitle}</h3><dl>{T.agreement.map(([title,body])=><div key={title}><dt>{title}</dt><dd>{body}</dd></div>)}</dl></aside>
         <details className="s-more-services" id="categories"><summary>{T.more}<span aria-hidden="true">+</span></summary><div className="s-category-grid">{CATS[lang].map(c=><div key={c.id}><h3>{c.title}</h3><ul>{c.items.map(item=><li key={item}>{item}</li>)}</ul></div>)}</div></details>
         <details className="s-packages" id="packs" tabIndex={-1}><summary>{T.budget}<span aria-hidden="true">+</span></summary><div className="s-package-grid">{PACKS[lang].map(p=><article key={p.id}><span className="s-kicker">PACK / {p.id}</span><h3>{p.title}</h3><strong>{p.price}</strong><p>{p.sub}</p><ul>{p.items.map(item=><li key={item}>{item}</li>)}</ul><button className="s-text-link" onClick={()=>quote(p.id)}>{T.quote}<Icon name="chat"/></button></article>)}</div></details>
-      </section>
+      </section></details>
 
-      <section className="s-about" id="about" tabIndex={-1}><div className="s-container s-about-grid"><div><p className="s-kicker">{T.aboutEyebrow}</p><h2>{T.aboutTitle}</h2><p>{T.aboutText}</p><ServiceArtwork kind="governance" lang={lang} className="s-artwork-about"/><div className="s-about-signature"><Mark/><span>sudo.<small>COMMAND</small></span></div></div><ul>{T.values.map(([title,text],i)=><li key={title}><span>0{i+1}</span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ul></div></section>
+      <details className="s-container s-home-disclosure" id="about-resources"><summary><span className="s-home-disc-icon"><Icon name="check"/></span><span><strong>{lang==='th'?'รู้จักเรา วิธีทำงาน และคำถามที่พบบ่อย':'About us, process and common questions'}</strong><small>{lang==='th'?'อ่านแนวทางส่งมอบและการดูแลก่อนเริ่มโครงการ':'Read our approach, delivery process and FAQs'}</small></span><Icon name="chevron"/></summary><section className="s-about" id="about" tabIndex={-1}><div className="s-container s-about-grid"><div><p className="s-kicker">{T.aboutEyebrow}</p><h2>{T.aboutTitle}</h2><p>{T.aboutText}</p><ServiceArtwork kind="governance" lang={lang} className="s-artwork-about"/><div className="s-about-signature"><Mark/><span>sudo.<small>COMMAND</small></span></div></div><ul>{T.values.map(([title,text],i)=><li key={title}><span>0{i+1}</span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ul></div></section>
       <section className="s-section s-container" id="process" tabIndex={-1}><div className="s-process-intro"><Heading eyebrow={T.processEyebrow} title={T.processTitle}/><ServiceArtwork kind="planning" lang={lang} className="s-artwork-process"/></div><ol className="s-process">{T.process.map(([title,text],i)=><li key={title}><div className="s-process-emblem" aria-hidden="true"><span>0{i+1}</span><Icon name={['chat','layers','grid','check'][i]}/></div><h3>{title}</h3><p>{text}</p></li>)}</ol><ManagedDelivery lang={lang}/></section>
-      <section className="s-faq-section" id="faq" tabIndex={-1}><div className="s-container s-faq-grid"><div><Heading eyebrow="GOOD QUESTIONS" title={T.faqTitle} note={T.faqNote}/><div className="s-faq-search" role="search"><Icon name="search"/><input id="faq-search" type="search" aria-label={T.faqSearch} placeholder={T.faqSearch} value={query} onChange={e=>setQuery(e.target.value)}/>{query && <button type="button" aria-label={U.clear} onClick={()=>{setQuery('');document.getElementById('faq-search')?.focus()}}><Icon name="close"/></button>}</div><p className="s-search-count" role="status">{faqs.length} {U.faqCount}</p></div><div>{faqs.map(f=><details className="s-faq" key={f.q}><summary>{f.q}<span aria-hidden="true">+</span></summary><p>{f.a}</p></details>)}{!faqs.length&&<p role="status">{T.noFaq}</p>}</div></div></section>
+      <section className="s-faq-section" id="faq" tabIndex={-1}><div className="s-container s-faq-grid"><div><Heading eyebrow="GOOD QUESTIONS" title={T.faqTitle} note={T.faqNote}/><div className="s-faq-search" role="search"><Icon name="search"/><input id="faq-search" type="search" aria-label={T.faqSearch} placeholder={T.faqSearch} value={query} onChange={e=>setQuery(e.target.value)}/>{query && <button type="button" aria-label={U.clear} onClick={()=>{setQuery('');document.getElementById('faq-search')?.focus()}}><Icon name="close"/></button>}</div><p className="s-search-count" role="status">{faqs.length} {U.faqCount}</p></div><div>{faqs.map(f=><details className="s-faq" key={f.q}><summary>{f.q}<span aria-hidden="true">+</span></summary><p>{f.a}</p></details>)}{!faqs.length&&<p role="status">{T.noFaq}</p>}</div></div></section></details>
 
       <section className="s-section s-container" id="contact" tabIndex={-1}><div className="s-contact-invitation" aria-hidden="true"><span>LET’S WORK TOGETHER.</span><span className="s-conversation-art"><span className="s-conversation-orbit"/><span className="s-conversation-bubble"><i/><i/><i/></span><span className="s-conversation-brand"><Mark/></span><svg className="s-conversation-spark" viewBox="0 0 24 24"><path d="M12 1c0 8-3 11-11 11 8 0 11 3 11 11 0-8 3-11 11-11C15 12 12 9 12 1Z" fill="currentColor"/></svg></span></div><div className="s-contact-grid"><div><Heading eyebrow={T.contactEyebrow} title={T.contactTitle} note={T.contactText}/><div className="s-contact-buttons"><External className="s-button s-button-green" href={CONTACT.line}>{T.direct}</External><External className="s-button s-button-outline" href={CONTACT.messenger}>{T.messenger}</External></div><div className="s-contact-address"><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}<Icon name="mail"/></a><a href={`tel:${CONTACT.phone}`}>061 169 9332<Icon name="phone"/></a><p>{T.location}</p></div><ServiceArtwork kind="brief" lang={lang} className="s-artwork-contact"/></div>
         <div className="s-brief" id="project-brief" tabIndex={-1}><p className="s-kicker">PROJECT / START HERE</p><h3>{T.orBrief}</h3><p className="s-brief-help">{U.briefHelp}</p>{service && <p className="s-selected-service">{U.selected}: {serviceTitle}</p>}<label>{T.business}<input id="brief-business" autoComplete="organization" value={business} maxLength={120} placeholder={T.businessPh} onChange={e=>{setBusiness(e.target.value);setCopyStatus('')}}/></label><label>{T.need}<select value={service} onChange={e=>{setService(e.target.value);setCopyStatus('')}}><option value="">{T.remaining}</option>{D.services.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}{PACKS[lang].map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label><label>{T.brief}<textarea id="brief-message" value={brief} rows={4} maxLength={1800} placeholder={T.briefPh} onChange={e=>{setBrief(e.target.value);setCopyStatus('')}}/></label><div className="s-brief-actions"><a className="s-button s-button-dark" href={emailHref}>{T.email}<Icon name="mail"/></a></div><small>{T.emailNote}</small><div className="s-copy-line"><button type="button" onClick={copyBrief}><Icon name="copy"/>{U.copyLine}</button><a href={CONTACT.line} target="_blank" rel="noopener noreferrer"><Icon name="line"/>2. {T.direct}</a></div><p className="s-copy-status" role="status">{copyStatus}</p><details className="s-brief-preview" open={manualCopy} onToggle={e=>setManualCopy(e.currentTarget.open)}><summary>{U.briefPreview}</summary><textarea ref={briefPreview} readOnly value={textBrief} aria-label={U.briefPreview} rows={6}/></details></div>
@@ -233,7 +223,7 @@ export default function Studio() {
     </main>
 
     <footer className="s-footer"><div className="s-container"><div className="s-footer-top"><p>{T.footer}</p><a className="s-text-link" href="#top">{T.backTop}<span aria-hidden="true">↑</span></a></div><a className="s-footer-word" href="#top" aria-label="Sudo Command">sudo<Mark/></a><nav className="s-service-links" aria-label={T.more}>{SEARCH_PAGES.map(p=><a href={servicePage(BASE,p.slug,lang)} key={p.slug}>{lang==='th'?p.label:p.en}</a>)}<a href={`${BASE}${lang==='en'?'en/':''}portfolio/`}>{T.portfolio}</a><a href={`${BASE}${lang==='th'?'en/':''}portfolio/`} lang={lang==='th'?'en':'th'}>{lang==='th'?'English portfolio':'ผลงานภาษาไทย'}</a></nav><div className="s-footer-bottom"><span>© {new Date().getFullYear()} Sudo Command</span><span>BANGKOK, THAILAND</span><a href={`${BASE}privacy.html`}>{T.privacy}</a></div></div></footer>
-    {!contactVisible && <div className="s-mobile-dock"><a href="#work">{T.seeWork}</a><a href={CONTACT.line} target="_blank" rel="noopener noreferrer">{T.direct}<Icon name="line"/></a></div>}
+    {!contactVisible && <div className="s-mobile-dock"><a href={portfolioPage(BASE,lang)}>{T.seeWork}</a><a href={CONTACT.line} target="_blank" rel="noopener noreferrer">{T.direct}<Icon name="line"/></a></div>}
     {preview !== null && <ProjectPreview item={previewItem} index={typeof preview==='number'?preview:0} total={typeof preview==='number'?images.length:1} onNavigate={setPreview} onEnquire={enquireProject} labels={U} onClose={()=>setPreview(null)}/>}
     {palette&&<CommandPalette open={palette} onClose={closePalette} actions={actions} t={L}/>}
   </div>

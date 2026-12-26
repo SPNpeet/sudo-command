@@ -64,3 +64,27 @@ test('website starting price stays consistent in Thai, English and service metad
   assert.match(home,/2,500/)
   assert.match(home,/"price"\s*:\s*2500/)
 })
+
+test('portfolio hub retains all 15 deep links and four bilingual category destinations', async()=>{
+  const {PORTFOLIO_GROUPS}=await import('../src/portfolio-groups.js')
+  assert.deepEqual(PORTFOLIO_GROUPS.flatMap(g=>g.projects).sort((a,b)=>a-b),Array.from({length:15},(_,i)=>i+1))
+  for(const lang of ['th','en']){
+    const prefix=lang==='en'?['en']:[]
+    const hub=await readFile(join('dist',...prefix,'portfolio','index.html'),'utf8')
+    for(const group of PORTFOLIO_GROUPS){
+      const detail=await readFile(join('dist',...prefix,'portfolio',group.id,'index.html'),'utf8')
+      for(const n of group.projects){
+        assert.equal((hub.match(new RegExp('id="project-'+n+'"','g'))||[]).length,1)
+        assert.match(hub,new RegExp('portfolio/'+group.id+'/#project-'+n+'"'))
+        assert.equal((detail.match(new RegExp('id="project-'+n+'"','g'))||[]).length,1)
+      }
+    }
+    assert.match(hub,/id="screenshots"/)
+    assert.match(hub,/id="automation-video"/)
+    const motion=await readFile(join('dist',...prefix,'portfolio','motion','index.html'),'utf8')
+    const {REELS,ASTRO_REELS}=await import('../src/reels.js')
+    for(const reel of [...REELS,...ASTRO_REELS]) assert.ok(motion.includes('href="'+reel.href+'"'))
+    assert.match(motion,/id="astro-trader"/)
+    assert.match(motion,/id="truck-reels"/)
+  }
+})

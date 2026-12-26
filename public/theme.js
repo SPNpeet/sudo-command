@@ -35,3 +35,14 @@ document.addEventListener('click', event => {
   if(!link) return
   try { localStorage.setItem('sc-lang',link.dataset.language) } catch { /* optional */ }
 })
+
+function openLinkedDetails() {
+  let id
+  try { id = decodeURIComponent(location.hash.slice(1)) } catch { return }
+  if (!id) return
+  for (let node = document.getElementById(id); node; node = node.parentElement) {
+    if (node.tagName === 'DETAILS') node.open = true
+  }
+}
+document.addEventListener('DOMContentLoaded',openLinkedDetails)
+window.addEventListener('hashchange',openLinkedDetails)
