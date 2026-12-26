@@ -1,6 +1,8 @@
 // ไอคอนวาดเองทั้งชุด กริด 24×24 เส้นหนา 1.5 เท่ากันหมด
 // ไม่ใช้อิโมจิ เพราะอิโมจิเรนเดอร์คนละแบบทุกเครื่องและทำให้เว็บดูเป็นเทมเพลต
 
+import { studioSymbols } from './studio-symbols'
+
 const PATHS = {
   play: <><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></>,
   copy: <><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></>,
@@ -124,7 +126,7 @@ const PATHS = {
 }
 
 export default function Icon({ name, className = '' }) {
-  const d = PATHS[name]
+  const d = studioSymbols[name] ? studioSymbols[name].map((path,i)=><path key={i} d={path}/>) : PATHS[name]
   if (!d) return null
   return (
     <svg
